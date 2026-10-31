@@ -42,7 +42,7 @@ git push
 | `venueHall` | `2F　東方明珠` | 宴客資訊區 |
 | `seatingGuide` | `入口處設有座位表，男方親友請至 A 區、女方親友請至 B 區` | 宴客資訊區 |
 | `monogram` | `R & A` | 頁尾的金色圓環內（⛔ 這個用半形空白）|
-| `rsvpDeadlineDisplay` | `2026 / 10 / 31` | 回覆截止日（目前畫面不顯示，見 7.2） |
+| `rsvpDeadlineDisplay` | `2026 / 10 / 31` | 回覆截止日（只有素食版顯示，見 7.2） |
 
 ### 1.1 中文姓名裡的空白是全形空白，不是普通空格
 
@@ -167,7 +167,7 @@ git push
 | 葷食（預設）| `https://roger-hung-dev.github.io/wedding-invitation/` | 絕大多數賓客 |
 | 素食 | `https://roger-hung-dev.github.io/wedding-invitation/vegetarian` | 吃素的賓客 |
 
-兩版**只差四個地方**：
+兩版**只差五個地方**：
 
 | 項目 | 葷食版 | 素食版 |
 | --- | --- | --- |
@@ -175,6 +175,7 @@ git push
 | 表單網址 | `rsvpFormUrl` | `rsvpFormUrlVegetarian` |
 | 欄位預告 | 姓名／出席人數／**素食需求**／兒童椅／聯絡電話 | 姓名／出席人數／兒童椅／聯絡電話／**蔬食備註** |
 | 餐點說明 | 無 | 宴客資訊區多一段「關於今天的餐點」 |
+| 出席回覆說明文 | 不顯示回覆截止日 | 顯示回覆截止日 |
 
 其餘內容完全相同，改一次兩版都會變。
 
@@ -264,13 +265,14 @@ git push
 
 - `GALLERY_TEXT.quote` 同時有 `full`（桌機一整句）與 `lines`（手機兩行）**兩種形式**
   → 改的時候**兩個都要改**，否則換台裝置看會看到舊句子
-- `FOOTER_TEXT.bodyLines`、`RSVP_TEXT.introLines` 是**單一份陣列**，兩個裝置共用
+- `FOOTER_TEXT.bodyLines`、`DIET_VARIANTS` 的 `rsvpIntroLines` 是**單一份陣列**，兩個裝置共用
   （斷行交給 CSS 處理）→ 改一處即可
 
 ### 7.2 回覆截止日只有一個來源
 
-`RSVP_TEXT.introLines` 目前只有 `您的出席是我們最珍貴的祝福。` 一行，畫面不顯示截止日。
-要加回來時在陣列裡寫 `敬請於 {{deadline}} 前回覆。`，
+說明文在 `DIET_VARIANTS` 的 `rsvpIntroLines`，兩版不同：
+葷食版只有 `您的出席是我們最珍貴的祝福。` 一行，不顯示截止日；
+素食版第二行是 `敬請於 {{deadline}} 前回覆。`，
 那個 `{{deadline}}` 會自動換成 `WEDDING_CONTENT.rsvpDeadlineDisplay`。
 
 ⛔ **不要把日期直接打進說明文**，否則改了 `rsvpDeadlineDisplay` 這裡不會跟著變。

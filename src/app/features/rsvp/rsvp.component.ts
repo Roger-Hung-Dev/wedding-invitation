@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { IconComponent } from '../../shared/icon/icon.component'
 import { ScrollRevealDirective } from '../../shared/scroll-reveal.directive'
 import { SectionHeadingComponent } from '../../shared/section-heading/section-heading.component'
-import { RSVP_TEXT, WEDDING_CONTENT } from '../../core/config/wedding-content'
+import { RSVP_TEXT } from '../../core/config/wedding-content'
 import { WEDDING_LINKS } from '../../core/config/wedding-links'
 import { DietStore } from '../../core/diet.store'
 import { BreakpointService } from '../../shared/breakpoint.service'
@@ -18,8 +18,7 @@ import { BreakpointService } from '../../shared/breakpoint.service'
   styleUrl: './rsvp.component.scss',
 })
 export class RsvpComponent {
-  protected readonly content = WEDDING_CONTENT
-  /** 表單網址兩版不同：分開的表單讓回覆自然分開統計。 */
+  /** 說明文與表單網址兩版不同：分開的表單讓回覆自然分開統計。 */
   protected readonly diet = inject(DietStore)
   protected readonly links = WEDDING_LINKS
   protected readonly text = RSVP_TEXT
@@ -28,9 +27,4 @@ export class RsvpComponent {
 
   /** 信封按鈕兩個圖示（左側信封、右側箭頭）的尺寸，手機 20、桌機 22，跟著按鈕高度放大。 */
   protected readonly iconSize = computed(() => (this.breakpoint.isDesktop() ? 22 : 20))
-
-  /** 說明文裡的 {{deadline}} 佔位字串換成截止日，日期只有 WEDDING_CONTENT.rsvpDeadlineDisplay 這一個來源。 */
-  protected readonly introLines = computed(() =>
-    this.text.introLines.map((line) => line.replace('{{deadline}}', this.content.rsvpDeadlineDisplay)),
-  )
 }
