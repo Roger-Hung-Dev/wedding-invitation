@@ -653,15 +653,15 @@ export const INFO_TEXT = {
 } as const
 
 /**
- * S4 意願調查區文案。說明文第二行嵌著 RSVP 截止日，該日期唯一的來源是
- * WEDDING_CONTENT.rsvpDeadlineDisplay，這裡用 {{deadline}} 佔位字串標記插入位置，
+ * S4 意願調查區文案。說明文目前不顯示 RSVP 截止日；要加回來時用 {{deadline}} 佔位字串
+ * 標記插入位置，日期唯一的來源是 WEDDING_CONTENT.rsvpDeadlineDisplay，
  * 不要把日期字面值再寫死一次，否則以後改期限會漏改這裡。
  */
 export const RSVP_TEXT = {
   eyebrow: 'R.S.V.P.',
   title: 'Will You Join Us?',
-  /** 說明文兩行，第二行的 {{deadline}} 會被換成 WEDDING_CONTENT.rsvpDeadlineDisplay。 */
-  introLines: ['您的出席是我們最珍貴的祝福，', '敬請於 {{deadline}} 前回覆。'] as readonly string[],
+  /** 說明文，每個元素一行；其中的 {{deadline}} 會被換成 WEDDING_CONTENT.rsvpDeadlineDisplay。 */
+  introLines: ['您的出席是我們最珍貴的祝福。'] as readonly string[],
   /** 主要 CTA 按鈕文字。 */
   ctaLabel: '填寫出席回覆表單',
   /** CTA 按鈕下方的小字註記。 */

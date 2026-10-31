@@ -42,7 +42,7 @@ git push
 | `venueHall` | `2F　東方明珠` | 宴客資訊區 |
 | `seatingGuide` | `入口處設有座位表，男方親友請至 A 區、女方親友請至 B 區` | 宴客資訊區 |
 | `monogram` | `R & A` | 頁尾的金色圓環內（⛔ 這個用半形空白）|
-| `rsvpDeadlineDisplay` | `2026 / 11 / 08` | 回覆截止日 |
+| `rsvpDeadlineDisplay` | `2026 / 10 / 31` | 回覆截止日（目前畫面不顯示，見 7.2） |
 
 ### 1.1 中文姓名裡的空白是全形空白，不是普通空格
 
@@ -269,7 +269,8 @@ git push
 
 ### 7.2 回覆截止日只有一個來源
 
-`RSVP_TEXT.introLines` 第二行寫的是 `敬請於 {{deadline}} 前回覆。`，
+`RSVP_TEXT.introLines` 目前只有 `您的出席是我們最珍貴的祝福。` 一行，畫面不顯示截止日。
+要加回來時在陣列裡寫 `敬請於 {{deadline}} 前回覆。`，
 那個 `{{deadline}}` 會自動換成 `WEDDING_CONTENT.rsvpDeadlineDisplay`。
 
 ⛔ **不要把日期直接打進說明文**，否則改了 `rsvpDeadlineDisplay` 這裡不會跟著變。

@@ -29,7 +29,7 @@ export class RsvpComponent {
   /** 信封按鈕兩個圖示（左側信封、右側箭頭）的尺寸，手機 20、桌機 22，跟著按鈕高度放大。 */
   protected readonly iconSize = computed(() => (this.breakpoint.isDesktop() ? 22 : 20))
 
-  /** 說明文第二行的 {{deadline}} 佔位字串換成截止日，日期只有 WEDDING_CONTENT.rsvpDeadlineDisplay 這一個來源。 */
+  /** 說明文裡的 {{deadline}} 佔位字串換成截止日，日期只有 WEDDING_CONTENT.rsvpDeadlineDisplay 這一個來源。 */
   protected readonly introLines = computed(() =>
     this.text.introLines.map((line) => line.replace('{{deadline}}', this.content.rsvpDeadlineDisplay)),
   )
