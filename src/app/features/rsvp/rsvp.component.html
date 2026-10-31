@@ -7,7 +7,7 @@
   <app-section-heading [eyebrow]="text.eyebrow" [title]="text.title" />
 
   <div class="rsvp__intro anim-fade-up">
-    @for (line of introLines(); track line) {
+    @for (line of diet.rsvpIntroLines(); track line) {
       <p>{{ line }}</p>
     }
   </div>
