@@ -354,8 +354,15 @@ export const DIET_VARIANTS = {
   regular: {
     /** 禮金與餐點兩則心意只對女方親戚桌說，葷食版不渲染整個蔬食心意區。 */
     dietNotes: [] as readonly DietNote[],
+    /** 出席回覆區說明文，每個元素一行。葷食版不顯示回覆截止日。 */
+    rsvpIntroLines: ['您的出席是我們最珍貴的祝福。'] as readonly string[],
   },
   vegetarian: {
+    /**
+     * 出席回覆區說明文，每個元素一行。{{deadline}} 會被換成 WEDDING_CONTENT.rsvpDeadlineDisplay，
+     * 不要把日期字面值再寫死一次，否則以後改期限會漏改這裡。
+     */
+    rsvpIntroLines: ['您的出席是我們最珍貴的祝福，', '敬請於 {{deadline}} 前回覆。'] as readonly string[],
     /**
      * 蔬食心意區的兩則，順序即畫面由上到下。
      *
@@ -653,15 +660,11 @@ export const INFO_TEXT = {
 } as const
 
 /**
- * S4 意願調查區文案。說明文第二行嵌著 RSVP 截止日，該日期唯一的來源是
- * WEDDING_CONTENT.rsvpDeadlineDisplay，這裡用 {{deadline}} 佔位字串標記插入位置，
- * 不要把日期字面值再寫死一次，否則以後改期限會漏改這裡。
+ * S4 意願調查區文案。說明文葷素兩版不同，放在 DIET_VARIANTS 的 rsvpIntroLines。
  */
 export const RSVP_TEXT = {
   eyebrow: 'R.S.V.P.',
   title: 'Will You Join Us?',
-  /** 說明文兩行，第二行的 {{deadline}} 會被換成 WEDDING_CONTENT.rsvpDeadlineDisplay。 */
-  introLines: ['您的出席是我們最珍貴的祝福，', '敬請於 {{deadline}} 前回覆。'] as readonly string[],
   /** 主要 CTA 按鈕文字。 */
   ctaLabel: '填寫出席回覆表單',
   /** CTA 按鈕下方的小字註記。 */
