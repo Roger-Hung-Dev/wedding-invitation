@@ -197,6 +197,9 @@ $stage-fill: #F6E7CF;
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+  // 虛線不跑減少動態效果的判斷：結果頁的說明文寫「虛線是…路線」，
+  // 變成實線就跟文案對不上。流動動畫才是「動態效果」，留在下面的媒體查詢裡。
+  stroke-dasharray: 7 7;
 }
 
 .map__veg {
@@ -251,7 +254,6 @@ $stage-fill: #F6E7CF;
   }
 
   .map__walk {
-    stroke-dasharray: 7 7;
     animation: seating-map-walk 1.5s linear infinite;
   }
 }
