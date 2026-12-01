@@ -189,6 +189,10 @@ $stage-fill: #F6E7CF;
 .map__halo {
   fill: var(--color-primary);
   opacity: 0.18;
+  // animation 要寫在普通規則裡，不能寫進 @media：Angular 的樣式隔離
+  // 會給 @keyframes 改名（加上 _ngcontent 前置），卻不會改寫已巢在
+  // at-rule 裡的 animation 名稱，兩邊就對不上、動畫永遠不會跑。
+  animation: seating-map-halo 2.3s ease-in-out infinite;
 }
 
 .map__walk {
@@ -197,9 +201,10 @@ $stage-fill: #F6E7CF;
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  // 虛線不跑減少動態效果的判斷：結果頁的說明文寫「虛線是…路線」，
-  // 變成實線就跟文案對不上。流動動畫才是「動態效果」，留在下面的媒體查詢裡。
+  // 虛線本身不跑減少動態效果的判斷：結果頁的說明文寫「虛線是…路線」，
+  // 變成實線就跟文案對不上。流動才是「動態效果」，由下面的媒體查詢關掉。
   stroke-dasharray: 7 7;
+  animation: seating-map-walk 1.5s linear infinite;
 }
 
 .map__veg {
@@ -248,13 +253,10 @@ $stage-fill: #F6E7CF;
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .map__halo {
-    animation: seating-map-halo 2.3s ease-in-out infinite;
-  }
-
+@media (prefers-reduced-motion: reduce) {
+  .map__halo,
   .map__walk {
-    animation: seating-map-walk 1.5s linear infinite;
+    animation: none;
   }
 }
 
