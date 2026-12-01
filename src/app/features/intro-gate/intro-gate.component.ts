@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common'
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, effect, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, effect, inject } from '@angular/core'
 import { HERO_IMAGE_DESKTOP_URL, HERO_IMAGE_URL, INTRO_GATE_TEXT, WEDDING_CONTENT } from '../../core/config/wedding-content'
 import { MusicPlayerStore } from '../music-player/music-player.store'
 import { IntroGateStore } from './intro-gate.store'
@@ -369,6 +369,15 @@ export class IntroGateComponent {
       const value = this.store.entered() ? '' : 'hidden'
       document.documentElement.style.overflow = value
       document.body.style.overflow = value
+    })
+
+    // 被移除時一定要解鎖。座位查詢頁初次載入時路由還沒解析完，
+    // 開場層會先掛上一瞬間再被搶下；不還原的話 overflow: hidden 會留在
+    // <html> 上，整頁永遠捲不動（手機上平面圖比畫面高，一進平面圖就卡住）。
+    inject(DestroyRef).onDestroy(() => {
+      if (!this.isBrowser) return
+      document.documentElement.style.overflow = ''
+      document.body.style.overflow = ''
     })
   }
 

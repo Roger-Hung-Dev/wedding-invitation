@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common'
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router'
@@ -20,6 +21,7 @@ import { ToastContainerComponent } from './shared/toast-container.component'
 })
 export class AppComponent {
   private readonly router = inject(Router)
+  private readonly document = inject(DOCUMENT)
 
   /**
    * 座位查詢頁不蓋開場層。
@@ -31,7 +33,9 @@ export class AppComponent {
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((event) => !isSeating(event.urlAfterRedirects)),
     ),
-    { initialValue: !isSeating(this.router.url) },
+    // 起始值要看真正的網址，不能用 router.url：元件建置時首次導覽還沒完成，
+    // router.url 還是 '/'，開場層會在座位查詢頁先掛上一瞬間。
+    { initialValue: !isSeating(this.document.location?.pathname ?? this.router.url) },
   )
 }
 
