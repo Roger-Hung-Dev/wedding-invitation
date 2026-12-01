@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core'
+import { Meta, Title } from '@angular/platform-browser'
 import { IconComponent } from '../../shared/icon/icon.component'
 import { WEDDING_CONTENT } from '../../core/config/wedding-content'
 import { SeatingMapComponent } from './seating-map.component'
@@ -35,4 +36,19 @@ export class SeatingPageComponent {
   protected readonly store = inject(SeatingStore)
   protected readonly zoomLevels = ZOOM_LEVELS
   protected readonly content = WEDDING_CONTENT
+
+  private readonly meta = inject(Meta)
+  private readonly title = inject(Title)
+
+  constructor() {
+    this.title.setTitle(`座位查詢｜${WEDDING_CONTENT.brideGroomEn}`)
+    // 這一頁有賓客姓名，不讓搜尋引擎收錄；知道網址的人才看得到。
+    // 喜帖本體的首頁不受影響，所以標籤寫在這裡而不是 index.html。
+    this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' })
+
+    inject(DestroyRef).onDestroy(() => {
+      this.meta.removeTag("name='robots'")
+      this.title.setTitle(`${WEDDING_CONTENT.brideGroomEn} 婚禮邀請函`)
+    })
+  }
 }
