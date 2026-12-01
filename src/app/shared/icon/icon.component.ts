@@ -17,11 +17,13 @@ export type IconName =
   | 'heart'
   | 'mail'
   | 'arrow-right'
+  | 'search'
 
 /**
  * 全站唯一的圖示來源，手刻線性圖示（stroke-based，24×24 viewBox），
  * 不引入任何第三方圖示套件。只放畫面上實際用到的圖示，不預先增補。
  * mail／arrow-right 用在出席回覆的信封卡片按鈕（比稿第 04 款）。
+ * search 用在座位查詢頁的送出鈕。
  */
 @Component({
   selector: 'app-icon',
@@ -64,6 +66,10 @@ export type IconName =
         }
         @case ('navigation') {
           <polygon points="12 2 19 21 12 17 5 21 12 2" />
+        }
+        @case ('search') {
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.2" y1="16.2" x2="21" y2="21" />
         }
         @case ('external-link') {
           <path d="M14 4h6v6" />

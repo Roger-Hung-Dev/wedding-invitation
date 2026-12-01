@@ -1,0 +1,34 @@
+<div class="list">
+  @for (no of store.orderedTables(); track no) {
+    @let info = store.tableInfo(no);
+    @let mine = store.selected()?.table === no;
+
+    <section class="tbl" [class.tbl--mine]="mine">
+      <header class="tbl__head">
+        <span class="tbl__no">{{ no }}</span>
+        <span class="tbl__zone">
+          {{ info.areaLabel }}・{{ info.groupLabel }}
+          @if (info.vegetarian) {
+            　蔬食桌
+          }
+        </span>
+        <span class="tbl__cnt">
+          {{ info.people }} 位
+          @if (mine) {
+            ・您在這桌
+          }
+        </span>
+      </header>
+      <ul class="tbl__parties">
+        @for (party of store.partiesAt(no); track party.name + party.relation) {
+          <li>
+            {{ party.name }}
+            <span class="tbl__n">
+              （{{ party.people }} 位@if (party.vegetarian > 0) {・{{ party.vegetarian }} 蔬食}）
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

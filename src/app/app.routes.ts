@@ -24,6 +24,15 @@ export const routes: Routes = [
     data: { diet: 'vegetarian' },
   },
   {
+    /**
+     * 座位查詢。獨立網址，從 LINE 官方帳號的「座位查詢」按鈕進來，不在喜帖本體裡。
+     * 延後載入：喜帖本體用不到座位名單與平面圖，沒必要讓每位賓客都先下載這一段。
+     */
+    path: 'seating',
+    loadComponent: () =>
+      import('./features/seating/seating-page.component').then((m) => m.SeatingPageComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

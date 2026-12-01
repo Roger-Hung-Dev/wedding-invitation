@@ -1,0 +1,61 @@
+<div class="chat">
+  <p class="bubble">
+    您好，歡迎來到我們的婚宴。<br />
+    請問<b>大名</b>是？
+    <span class="bubble__hint">{{ text.askNameHint }}</span>
+  </p>
+
+  @if (store.notFound()) {
+    <p class="bubble">
+      找不到「{{ store.query() }}」
+      <span class="bubble__lead">{{ text.notFoundLead }}</span>
+      <span class="bubble__hint">{{ text.notFoundTail }}</span>
+    </p>
+    <div class="cands">
+      <button class="cand" type="button" (click)="store.goTo('list')">
+        <span class="cand__name">看完整座位表</span>
+        <span class="cand__rel">自己找找看</span>
+      </button>
+    </div>
+  } @else if (store.candidates().length > 0) {
+    @let found = store.candidates();
+    <p class="bubble">
+      @if (found.length === 1) {
+        找到 1 位，是這位嗎？
+      } @else {
+        找到 {{ found.length }} 位，請問是哪一位？
+      }
+    </p>
+    <div class="cands">
+      @for (party of found; track party.name + party.table + party.relation) {
+        <button class="cand" type="button" (click)="store.select(party)">
+          <span class="cand__name">{{ party.name }}</span>
+          <span class="cand__rel">
+            {{ party.relation }}<br />
+            {{ party.people }} 位
+          </span>
+        </button>
+      }
+      @if (store.overflowCount() > 0) {
+        <p class="cands__more">還有 {{ store.overflowCount() }} 位，多打一個字會更準</p>
+      }
+    </div>
+  }
+</div>
+
+<form class="composer" (submit)="onSubmit($event)">
+  <label class="composer__label" for="seating-q">您的姓名</label>
+  <input
+    id="seating-q"
+    class="composer__input"
+    type="text"
+    autocomplete="off"
+    enterkeyhint="search"
+    [placeholder]="text.askNameHint"
+    [value]="store.query()"
+    (input)="onInput($event)"
+  />
+  <button class="composer__send" type="submit" aria-label="查詢">
+    <app-icon name="search" [size]="22" />
+  </button>
+</form>
