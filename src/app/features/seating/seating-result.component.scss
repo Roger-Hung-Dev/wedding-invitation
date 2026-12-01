@@ -1,0 +1,200 @@
+:host {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px 16px 24px;
+}
+
+.greet {
+  margin: 0;
+  text-align: center;
+}
+
+.greet__who {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.greet__party {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+.tablecard {
+  position: relative;
+  padding: 20px 16px 18px;
+  border: 1px solid var(--color-border-pill);
+  border-radius: 20px;
+  background: linear-gradient(170deg, var(--color-surface), var(--color-bg-blush));
+  overflow: hidden;
+  text-align: center;
+
+  // 內側再描一道金線，當成喜帖的卡片而不是一個資訊框。
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--color-gold-soft);
+    border-radius: 14px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+.tablecard__lbl {
+  font-family: var(--font-script);
+  font-size: 27px;
+  line-height: 1;
+  color: var(--color-accent-gold);
+}
+
+.tablecard__no {
+  // 整頁最大的字：賓客要的就是這個數字，在吵雜的門口要能一眼讀到。
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 88px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--color-primary);
+}
+
+.tablecard__unit {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.tablecard__zone {
+  display: block;
+  margin-top: 6px;
+  font-size: 18px;
+}
+
+.row {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 17.5px;
+  line-height: 1.6;
+
+  &--veg {
+    // 蔬食是會吃錯的資訊，所以給它自己的綠色，而不是和路線指引同一個樣子。
+    border-color: #bfe6ce;
+    background: #effbf3;
+    color: #15803d;
+    font-weight: 600;
+  }
+}
+
+.row__ic {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.row__sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.row--veg .row__sub {
+  color: #2f6b47;
+}
+
+.minimap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--color-border-pill);
+  border-radius: 16px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.caption {
+  margin: -6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.mates {
+  padding: 14px 15px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.mates__title {
+  margin: 0 0 6px;
+  color: var(--color-accent-gold);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.mates__text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.mates__cap {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.btns {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 3px;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-text-invert);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+
+  &--ghost {
+    background: var(--color-surface);
+    color: var(--color-primary);
+  }
+
+  &--quiet {
+    border-color: var(--color-border-pill);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+}

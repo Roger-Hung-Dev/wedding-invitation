@@ -1,0 +1,64 @@
+@let party = store.selected();
+@let info = store.selectedInfo();
+
+@if (party && info) {
+  <div class="result">
+    <p class="greet">
+      <span class="greet__who">{{ party.name }} 您好</span>
+      <span class="greet__party">您這一組共 {{ party.people }} 位</span>
+    </p>
+
+    <div class="tablecard">
+      <span class="tablecard__lbl">Your Table</span>
+      <span class="tablecard__no">{{ party.table }}</span>
+      <span class="tablecard__unit">桌</span>
+      <span class="tablecard__zone">{{ info.areaLabel }}　{{ info.groupLabel }}</span>
+    </div>
+
+    <p class="row">
+      <app-icon class="row__ic" name="navigation" [size]="20" />
+      <span>
+        <b>{{ info.route }}</b>
+        <span class="row__sub">面向舞台時的左右，和您從入口看進去一致</span>
+      </span>
+    </p>
+
+    @if (info.vegetarian) {
+      <p class="row row--veg">
+        <app-icon class="row__ic" name="leaf" [size]="20" />
+        <span>
+          這一桌是蔬食桌
+          <span class="row__sub">整桌 {{ info.people }} 位都是蔬食餐點</span>
+        </span>
+      </p>
+    } @else if (party.vegetarian > 0) {
+      <p class="row row--veg">
+        <app-icon class="row__ic" name="leaf" [size]="20" />
+        <span>
+          已為您保留 {{ party.vegetarian }} 份蔬食
+          <span class="row__sub">同桌其餘為一般餐點</span>
+        </span>
+      </p>
+    }
+
+    <button class="minimap" type="button" aria-label="放大看平面圖" (click)="store.goTo('map')">
+      <app-seating-map [highlight]="party.table" [width]="210" />
+    </button>
+    <p class="caption">點圖片放大・虛線是從入口走到您桌子的路線</p>
+
+    <div class="mates">
+      <h3 class="mates__title">這一桌共 {{ info.people }} 位</h3>
+      @let mates = store.tableMatesText();
+      <p class="mates__text">{{ mates ?? '目前只有您這一組' }}</p>
+      <span class="mates__cap">{{ text.matesCaption }}</span>
+    </div>
+
+    <div class="btns">
+      <button class="btn" type="button" (click)="store.goTo('map')">放大看平面圖</button>
+      <button class="btn btn--ghost" type="button" (click)="store.goTo('list')">
+        看完整座位表
+      </button>
+      <button class="btn btn--quiet" type="button" (click)="store.restart()">查別人的座位</button>
+    </div>
+  </div>
+}

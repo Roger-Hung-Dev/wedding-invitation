@@ -1,3 +1,5 @@
-<app-intro-gate />
+@if (showIntro()) {
+  <app-intro-gate />
+}
 <router-outlet />
 <app-toast-container />

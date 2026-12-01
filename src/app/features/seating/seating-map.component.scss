@@ -1,0 +1,274 @@
+// 女方用喜帖本來的粉色系（tokens），男方用一組綠色系做區分 ——
+// 兩側必須一眼分得開，而 tokens 只有粉與金，所以綠色是這張圖自己的色值。
+$groom-zone: #EEF6F4;
+$groom-band: #DDEDE8;
+$groom-band-light: #E9F3F0;
+$groom-line: #CFE4DE;
+$groom-cut: #BCD8D1;
+$groom-ink: #2F6B5E;
+
+// 女方側：比 --color-bg-blush 更淡一階的底色，與帶狀標頭的兩階粉。
+$bride-zone: #FCF0F5;
+$bride-band: #F6DCE8;
+$bride-band-light: #FBE9F0;
+$bride-ink: #A3416F;
+
+// 蔬食綠點與舞台的米金色，與喜帖的 --color-accent-gold 同一家族但更淡。
+$veg: #15803D;
+$stage-fill: #F6E7CF;
+
+:host {
+  display: block;
+}
+
+.map {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+// 沒有指定像素寬度時撐滿容器。放大檢視是把容器寬度乘上倍率，圖再跟著撐開。
+.map--fluid {
+  width: 100%;
+}
+
+.map__paper {
+  fill: var(--color-surface);
+}
+
+.map__zone--bride {
+  fill: $bride-zone;
+}
+
+.map__zone--groom {
+  fill: $groom-zone;
+}
+
+.map__aisle {
+  fill: var(--color-bg-blush);
+}
+
+.map__aisle-edge {
+  stroke: var(--color-border-soft);
+  stroke-width: 1;
+}
+
+.map__stage {
+  fill: $stage-fill;
+  stroke: var(--color-gold-soft);
+  stroke-width: 1.2;
+}
+
+.map__stage-text {
+  // 比一般標籤大一級：這是賓客對照現場時第一個找的地標。
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  fill: #8a6b1f;
+}
+
+.map__band {
+  fill: $bride-band;
+
+  &--groom {
+    fill: $groom-band;
+  }
+}
+
+.map__band-text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  fill: $bride-ink;
+
+  &--groom {
+    fill: $groom-ink;
+  }
+}
+
+.map__cut {
+  stroke: var(--color-border-pill);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+
+  &--groom {
+    stroke: $groom-cut;
+  }
+}
+
+.map__seg {
+  fill: $bride-band;
+
+  &--friend {
+    fill: $bride-band-light;
+  }
+
+  &--groom {
+    fill: $groom-band;
+
+    &.map__seg--friend {
+      fill: $groom-band-light;
+    }
+  }
+}
+
+.map__seg-text {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  fill: $bride-ink;
+
+  &--groom {
+    fill: $groom-ink;
+  }
+}
+
+.map__seat {
+  fill: var(--color-border-pill);
+
+  &--main,
+  &--bride {
+    fill: var(--color-border-pill);
+  }
+
+  &--groom {
+    fill: $groom-line;
+  }
+
+  &--mine {
+    fill: #f9a8ce;
+  }
+}
+
+.map__table {
+  fill: var(--color-surface);
+  stroke: var(--color-border-pill);
+  stroke-width: 1.3;
+
+  &--groom {
+    stroke: $groom-line;
+  }
+
+  &--mine {
+    fill: var(--color-primary);
+    stroke: var(--color-primary);
+    stroke-width: 2.2;
+  }
+}
+
+.map__no {
+  // 桌號是整張圖唯一一定要讀得出來的字，所以比其他標籤都大。
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--color-text-main);
+
+  &--mine {
+    fill: var(--color-text-invert);
+  }
+}
+
+.map__main-no {
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 600;
+  fill: var(--color-text-main);
+}
+
+.map__main-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  fill: var(--color-text-main);
+}
+
+.map__main-seats {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  fill: var(--color-text-muted);
+}
+
+.map__halo {
+  fill: var(--color-primary);
+  opacity: 0.18;
+}
+
+.map__walk {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map__veg {
+  fill: $veg;
+}
+
+.map__gift {
+  fill: var(--color-surface);
+  stroke: var(--color-border-pill);
+}
+
+.map__gift-text,
+.map__entry-text,
+.map__entry-sub {
+  font-family: var(--font-body);
+}
+
+.map__gift-text {
+  font-size: 12.5px;
+  fill: var(--color-text-muted);
+}
+
+.map__entry {
+  fill: var(--color-primary);
+}
+
+.map__entry-text {
+  font-size: 13px;
+  fill: var(--color-text-invert);
+}
+
+.map__entry-sub {
+  font-size: 11.5px;
+  fill: var(--color-text-invert-muted);
+}
+
+.map__entry-arrow {
+  fill: var(--color-text-invert);
+}
+
+.map__hit {
+  fill: transparent;
+}
+
+.map__tap {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map__halo {
+    animation: seating-map-halo 2.3s ease-in-out infinite;
+  }
+
+  .map__walk {
+    stroke-dasharray: 7 7;
+    animation: seating-map-walk 1.5s linear infinite;
+  }
+}
+
+@keyframes seating-map-halo {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 0.08;
+  }
+}
+
+@keyframes seating-map-walk {
+  to {
+    stroke-dashoffset: -28;
+  }
+}

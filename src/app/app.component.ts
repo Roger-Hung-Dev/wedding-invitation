@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core'
-import { RouterOutlet } from '@angular/router'
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router'
+import { filter, map } from 'rxjs'
 import { IntroGateComponent } from './features/intro-gate/intro-gate.component'
 import { ToastContainerComponent } from './shared/toast-container.component'
 
@@ -16,4 +18,23 @@ import { ToastContainerComponent } from './shared/toast-container.component'
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent {}
+export class AppComponent {
+  private readonly router = inject(Router)
+
+  /**
+   * 座位查詢頁不蓋開場層。
+   * 賓客是從 LINE 的按鈕點進來查一個桌號的，再放一次進場儀式只是擋路；
+   * 而且開場層會鎖住整頁捲動，留著會讓那一頁捲不動。
+   */
+  protected readonly showIntro = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => !isSeating(event.urlAfterRedirects)),
+    ),
+    { initialValue: !isSeating(this.router.url) },
+  )
+}
+
+function isSeating(url: string): boolean {
+  return url.split('?')[0].replace(/\/$/, '') === '/seating'
+}

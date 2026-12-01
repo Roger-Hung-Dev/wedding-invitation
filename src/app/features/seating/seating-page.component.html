@@ -1,0 +1,82 @@
+<main class="seating">
+  <header class="seating__bar">
+    <span class="seating__names">{{ content.brideGroomEn }}</span>
+    <span class="seating__when">{{ content.weddingDateOnlyDisplay }}</span>
+  </header>
+
+  @switch (store.view()) {
+    @case ('search') {
+      <app-seating-search />
+    }
+
+    @case ('result') {
+      <app-seating-result />
+    }
+
+    @case ('map') {
+      <div class="subhead">
+        <button class="back" type="button" (click)="store.goTo('result')">
+          <app-icon name="chevron-left" [size]="18" />
+          返回
+        </button>
+        <h2 class="subhead__title">宴會廳平面圖</h2>
+      </div>
+
+      <div class="mapbody">
+        <div class="zoomrow">
+          @for (level of zoomLevels; track level) {
+            <button
+              class="zoomrow__btn"
+              type="button"
+              [attr.aria-pressed]="store.mapZoom() === level"
+              (click)="store.setMapZoom(level)"
+            >
+              {{ level === 1 ? '原始大小' : '放大' }}
+            </button>
+          }
+        </div>
+
+        <div class="mapstage">
+          <app-seating-map
+            [highlight]="store.selected()?.table ?? null"
+            [interactive]="true"
+            [style.width.%]="store.mapZoom() * 100"
+            (tablePick)="store.pickMapTable($event)"
+          />
+        </div>
+
+        @let shown = store.mapTable();
+        @let info = store.tableInfo(shown);
+        <div class="tableinfo">
+          <h3 class="tableinfo__title">
+            {{ shown }} 桌
+            <span class="tableinfo__zone">
+              {{ info.areaLabel }}・{{ info.groupLabel }}
+              @if (info.vegetarian) {
+                <span class="vegtag">蔬食桌</span>
+              }
+            </span>
+          </h3>
+          <p class="tableinfo__who">
+            共 {{ info.people }} 位　／　{{ store.partyListText(shown) }}
+          </p>
+        </div>
+      </div>
+    }
+
+    @case ('list') {
+      <div class="subhead">
+        <button
+          class="back"
+          type="button"
+          (click)="store.goTo(store.selected() ? 'result' : 'search')"
+        >
+          <app-icon name="chevron-left" [size]="18" />
+          返回
+        </button>
+        <h2 class="subhead__title">完整座位表</h2>
+      </div>
+      <app-seating-table-list />
+    }
+  }
+</main>
