@@ -1,6 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core'
 import {
-  SEATING_AREA_LABEL,
   SEATING_GROUP_LABEL,
   SEATING_MAIN_TABLE,
   SEATING_PARTIES,
@@ -15,8 +14,6 @@ export type SeatingView = 'search' | 'result' | 'map' | 'list'
 /** 一桌的說明文字，結果頁、平面圖的桌子資訊、完整座位表共用。 */
 export interface SeatingTableInfo {
   table: SeatingTable
-  /** 分區稱法，例如「A 區」。 */
-  areaLabel: string
   /** 歸屬稱法，例如「男方親戚」。 */
   groupLabel: string
   /** 從入口走到這一桌的說明，講的是賓客進門後的左右手邊。 */
@@ -43,7 +40,6 @@ export class SeatingStore {
   private readonly _query = signal('')
   private readonly _selected = signal<SeatingParty | null>(null)
   private readonly _view = signal<SeatingView>('search')
-  private readonly _mapZoom = signal(1)
   private readonly _mapTable = signal<number | null>(null)
 
   readonly query = this._query.asReadonly()
@@ -52,8 +48,6 @@ export class SeatingStore {
   readonly selected = this._selected.asReadonly()
 
   readonly view = this._view.asReadonly()
-
-  readonly mapZoom = this._mapZoom.asReadonly()
 
   /**
    * 平面圖畫面下方正在說明哪一桌。
@@ -165,10 +159,15 @@ export class SeatingStore {
     this._query.set(value)
   }
 
-  /** 選定一組代表並翻到結果頁。 */
+  /**
+   * 選定一組代表，直接翻到平面圖。
+   * 賓客要的就是「我坐哪」，中間再插一頁摘要只是多按一次；
+   * 那一頁沒有拿掉，平面圖上的返回就是回到它。
+   */
   select(party: SeatingParty): void {
     this._selected.set(party)
-    this._view.set('result')
+    this._mapTable.set(null)
+    this._view.set('map')
   }
 
   /** 回到查詢畫面重新查別人，順手清掉上一次的輸入與結果。 */
@@ -188,10 +187,6 @@ export class SeatingStore {
 
   pickMapTable(table: number): void {
     this._mapTable.set(table)
-  }
-
-  setMapZoom(zoom: number): void {
-    this._mapZoom.set(zoom)
   }
 
   /** 一桌有哪些代表的一句話，平面圖下方的桌子說明用。 */
@@ -224,7 +219,6 @@ export class SeatingStore {
     const found = SEATING_TABLES.find((t) => t.no === table) ?? SEATING_TABLES[0]
     return {
       table: found,
-      areaLabel: SEATING_AREA_LABEL[found.area],
       groupLabel: SEATING_GROUP_LABEL[found.area][found.group],
       route: this.routeOf(found),
       people: this.peopleAt(table),

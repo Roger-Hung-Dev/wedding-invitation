@@ -23,24 +23,10 @@
       </div>
 
       <div class="mapbody">
-        <div class="zoomrow">
-          @for (level of zoomLevels; track level) {
-            <button
-              class="zoomrow__btn"
-              type="button"
-              [attr.aria-pressed]="store.mapZoom() === level"
-              (click)="store.setMapZoom(level)"
-            >
-              {{ level === 1 ? '原始大小' : '放大' }}
-            </button>
-          }
-        </div>
-
         <div class="mapstage">
           <app-seating-map
             [highlight]="store.selected()?.table ?? null"
             [interactive]="true"
-            [style.width.%]="store.mapZoom() * 100"
             (tablePick)="store.pickMapTable($event)"
           />
         </div>
@@ -51,7 +37,7 @@
           <h3 class="tableinfo__title">
             {{ shown }} 桌
             <span class="tableinfo__zone">
-              {{ info.areaLabel }}・{{ info.groupLabel }}
+              {{ info.groupLabel }}
               @if (info.note) {
                 　{{ info.note }}
               }

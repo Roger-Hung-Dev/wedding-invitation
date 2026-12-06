@@ -8,9 +8,6 @@ import { SeatingSearchComponent } from './seating-search.component'
 import { SeatingStore } from './seating.store'
 import { SeatingTableListComponent } from './seating-table-list.component'
 
-/** 平面圖的檢視倍率。1 是整張剛好塞進畫面寬度，1.7 是長輩要看清桌號時的放大。 */
-const ZOOM_LEVELS = [1, 1.7] as const
-
 /**
  * 座位查詢頁（獨立網址，從 LINE 官方帳號的「座位查詢」按鈕進來）。
  *
@@ -34,7 +31,6 @@ const ZOOM_LEVELS = [1, 1.7] as const
 })
 export class SeatingPageComponent {
   protected readonly store = inject(SeatingStore)
-  protected readonly zoomLevels = ZOOM_LEVELS
   protected readonly content = WEDDING_CONTENT
 
   private readonly meta = inject(Meta)

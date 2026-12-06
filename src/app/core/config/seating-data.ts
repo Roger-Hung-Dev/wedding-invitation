@@ -87,13 +87,6 @@ export const SEATING_TABLES: readonly SeatingTable[] = [
   { no: 15, area: 'groom', group: 'friend', row: 7, note: '預備桌' },
 ]
 
-/** 分區在畫面上的稱法。男方 A 區、女方 B 區沿用喜帖文案（CONTENT-GUIDE 的座位說明）。 */
-export const SEATING_AREA_LABEL: Record<SeatingArea, string> = {
-  main: '主桌',
-  groom: 'A 區',
-  bride: 'B 區',
-}
-
 /**
  * 桌子的歸屬稱法，結果頁與座位表都用這一組字。
  * 朋友桌不分男女方，所以兩側都只說「朋友」——
