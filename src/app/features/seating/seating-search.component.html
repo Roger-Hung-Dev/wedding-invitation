@@ -5,6 +5,23 @@
     <span class="bubble__hint">{{ text.askNameHint }}</span>
   </p>
 
+  <form class="composer" (submit)="onSubmit($event)">
+    <label class="composer__label" for="seating-q">您的姓名</label>
+    <input
+      id="seating-q"
+      class="composer__input"
+      type="text"
+      autocomplete="off"
+      enterkeyhint="search"
+      [placeholder]="text.askNameHint"
+      [value]="store.query()"
+      (input)="onInput($event)"
+    />
+    <button class="composer__send" type="submit" aria-label="查詢">
+      <app-icon name="search" [size]="22" />
+    </button>
+  </form>
+
   @if (store.notFound()) {
     <p class="bubble">
       找不到「{{ store.query() }}」
@@ -42,20 +59,3 @@
     </div>
   }
 </div>
-
-<form class="composer" (submit)="onSubmit($event)">
-  <label class="composer__label" for="seating-q">您的姓名</label>
-  <input
-    id="seating-q"
-    class="composer__input"
-    type="text"
-    autocomplete="off"
-    enterkeyhint="search"
-    [placeholder]="text.askNameHint"
-    [value]="store.query()"
-    (input)="onInput($event)"
-  />
-  <button class="composer__send" type="submit" aria-label="查詢">
-    <app-icon name="search" [size]="22" />
-  </button>
-</form>
