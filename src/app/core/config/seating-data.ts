@@ -33,19 +33,33 @@ export interface SeatingParty {
   vegetarian: number
   /** 與新人的關係。同名同姓時，這是賓客唯一能自己分辨的依據。 */
   relation: string
+  /** 這一組要幾組嬰兒椅＋餐具。沒有就不填，平面圖那一桌也不會標。 */
+  babySeats?: number
 }
 
-/** 主桌的桌號與席數。 */
-export const SEATING_MAIN_TABLE = { no: 1, seats: 12 } as const
+/**
+ * 主桌的桌號、席數與指定座位。
+ *
+ * seatNames 的第 0 筆是 1 號位（靠舞台那一側的正上方），之後順時針。
+ * 空字串代表那個位子還沒指定人。賓客查到自己是主桌的人時，
+ * 平面圖會把他那個位子點亮並標上姓名。
+ *
+ * TODO: 目前是假資料，等統籌端給正式的主桌座位表後整份替換。
+ */
+export const SEATING_MAIN_TABLE = {
+  no: 1,
+  seats: 12,
+  seatNames: ['李文雄', '洪志明', '', '', '', '', '', '', '', '', '', ''],
+} as const
 
 /**
- * 宴會廳的桌子配置（以統筌端 wedding-prep-hub 的平面圖為準）。
+ * 宴會廳的桌子配置（以統籌端 wedding-prep-hub 的平面圖為準）。
  *
  * 兩欄固定排距、同一排左右齊高：左欄先排完女方親戚、右欄先排完男方親戚，
  * 朋友桌不分男女方，接在親戚後面從空出來的位置開始排。
  *
  * 桌號依位置走 Z 字：主桌 1，之後每一排先左後右（第 1 排左 2、右 3，
- * 第 2 排左 4、右 5…）。這樣賓客在現场由前往後數排就能对上桌號，
+ * 第 2 排左 4、右 5…）。這樣賓客在現場由前往後數排就能對上桌號，
  * 不必先分辨自己在哪一側。
  */
 export const SEATING_TABLES: readonly SeatingTable[] = [
@@ -63,7 +77,7 @@ export const SEATING_TABLES: readonly SeatingTable[] = [
   { no: 8, area: 'bride', group: 'relative', row: 4 },
   { no: 9, area: 'groom', group: 'relative', row: 4 },
 
-  // 左欄的女方親戚到這裡排完，第 5 排左邊换成朋友桌；
+  // 左欄的女方親戚到這裡排完，第 5 排左邊換成朋友桌；
   // 右欄的男方親戚多一桌，所以右邊的朋友桌晚一排才接上。
   { no: 10, area: 'bride', group: 'friend', row: 5 },
   { no: 11, area: 'groom', group: 'relative', row: 5 },
@@ -97,7 +111,7 @@ export const SEATING_GROUP_LABEL: Record<SeatingArea, Record<SeatingGroup, strin
  * 座位名單。
  *
  * TODO: 目前是假資料，等使用者給正式名單後整份替換（只需要改這個常數，其餘程式不必動）。
- *     每桌人數對上統筌端的桌數清單：主桌 12 位，
+ *     每桌人數對上統籌端的桌數清單：主桌 12 位，
  *     女方親戚 4 桌 40 人（2、4、6、8）、男方親戚 5 桌 50 人（3、5、7、9、11）、
  *     朋友 4 桌 39 人（10、12、13、14），共 141 位；第 15 桌是預備桌，所以沒有人。
  *     女方親戚桌整桌蔬食，照喜帖文案的設定。
@@ -189,7 +203,15 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '李淑芬', aliases: [], table: 6, people: 2, vegetarian: 2, relation: '女方・表妹' },
   { name: '李麗華', aliases: [], table: 6, people: 3, vegetarian: 3, relation: '女方・姑姑' },
 
-  { name: '洪俊宏', aliases: [], table: 7, people: 5, vegetarian: 0, relation: '男方・堂弟' },
+  {
+    name: '洪俊宏',
+    aliases: [],
+    table: 7,
+    people: 5,
+    vegetarian: 0,
+    relation: '男方・堂弟',
+    babySeats: 1,
+  },
   {
     name: '李春桃',
     aliases: ['春桃姨婆'],
@@ -285,7 +307,15 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   },
   { name: '王柏翰', aliases: [], table: 13, people: 2, vegetarian: 0, relation: '新郎・公司同事' },
   { name: '劉怡君', aliases: [], table: 13, people: 2, vegetarian: 0, relation: '新郎・公司同事' },
-  { name: '洪崇文', aliases: [], table: 13, people: 3, vegetarian: 0, relation: '新郎・公司同事' },
+  {
+    name: '洪崇文',
+    aliases: [],
+    table: 13,
+    people: 3,
+    vegetarian: 0,
+    relation: '新郎・公司同事',
+    babySeats: 1,
+  },
 
   { name: '鄭皓文', aliases: [], table: 14, people: 2, vegetarian: 0, relation: '新郎・社團' },
   {

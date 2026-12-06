@@ -38,46 +38,41 @@
 
   <rect
     class="map__aisle"
-    x="186"
+    [attr.x]="aisle.x"
     [attr.y]="zoneTop"
-    width="28"
+    [attr.width]="aisle.width"
     [attr.height]="zoneBottom - zoneTop"
   />
-  <line class="map__aisle-edge" x1="186" [attr.y1]="zoneTop" x2="186" [attr.y2]="zoneBottom" />
-  <line class="map__aisle-edge" x1="214" [attr.y1]="zoneTop" x2="214" [attr.y2]="zoneBottom" />
-
-  <rect class="map__stage" x="86" y="30" width="228" height="36" />
-  <text class="map__stage-text" x="200" y="54" text-anchor="middle">舞　台</text>
-
-  @for (seat of main.seats; track $index) {
-    <circle
-      class="map__seat map__seat--main"
-      [attr.cx]="seat.cx"
-      [attr.cy]="seat.cy"
-      [attr.r]="main.seatRadius"
-    />
-  }
-  <circle
-    class="map__table map__table--bride"
-    [attr.cx]="main.cx"
-    [attr.cy]="main.cy"
-    [attr.r]="main.r"
+  <line
+    class="map__aisle-edge"
+    [attr.x1]="aisle.x"
+    [attr.y1]="zoneTop"
+    [attr.x2]="aisle.x"
+    [attr.y2]="zoneBottom"
   />
-  <text class="map__main-no" [attr.x]="main.cx" [attr.y]="main.cy + 10" text-anchor="middle">
-    1
+  <line
+    class="map__aisle-edge"
+    [attr.x1]="aisle.right"
+    [attr.y1]="zoneTop"
+    [attr.x2]="aisle.right"
+    [attr.y2]="zoneBottom"
+  />
+
+  <rect
+    class="map__stage"
+    [attr.x]="stage.x"
+    [attr.y]="stage.y"
+    [attr.width]="stage.width"
+    [attr.height]="stage.height"
+    rx="4"
+  />
+  <text class="map__stage-text" [attr.x]="stage.textX" [attr.y]="stage.textY" text-anchor="middle">
+    舞　台
   </text>
-  <text class="map__main-label" x="245" [attr.y]="main.cy - 4">主桌</text>
-  <text class="map__main-seats" x="245" [attr.y]="main.cy + 13">12 位</text>
 
   @for (band of bands(); track band.area) {
     <path class="map__band" [class.map__band--groom]="band.area === 'groom'" [attr.d]="band.d" />
-    <text
-      class="map__band-text"
-      [class.map__band-text--groom]="band.area === 'groom'"
-      [attr.x]="band.textX"
-      [attr.y]="band.textY"
-      text-anchor="middle"
-    >
+    <text class="map__band-text" [attr.x]="band.textX" [attr.y]="band.textY" text-anchor="middle">
       {{ band.label }}
     </text>
   }
@@ -92,52 +87,71 @@
     />
   }
 
-  <!-- 每桌外側的類別標籤；有備註的桌子標的是備註 -->
-  @for (tag of labels(); track tag.label + tag.y) {
-    <rect
-      class="map__seg"
-      [class.map__seg--groom]="tag.tone === 'groom'"
-      [class.map__seg--friend]="tag.tone === 'friend'"
-      [class.map__seg--note]="tag.tone === 'note'"
-      [attr.x]="tag.x"
-      [attr.y]="tag.y"
-      [attr.width]="tag.width"
-      height="20"
-      rx="10"
-    />
-    <text
-      class="map__seg-text"
-      [class.map__seg-text--groom]="tag.tone === 'groom'"
-      [class.map__seg-text--friend]="tag.tone === 'friend'"
-      [class.map__seg-text--note]="tag.tone === 'note'"
-      [attr.x]="tag.textX"
-      [attr.y]="tag.textY"
-      text-anchor="middle"
-    >
-      {{ tag.label }}
-    </text>
-  }
-
   @let path = walk();
   @if (path) {
     <polyline class="map__walk" [attr.points]="path" />
   }
 
+  <!-- 主桌：唯一有指定座位的桌子，所以保留一圈座位點 -->
+  @for (seat of mainSeats(); track $index) {
+    @if (seat.mine) {
+      <circle class="map__halo" [attr.cx]="seat.cx" [attr.cy]="seat.cy" r="13" />
+    }
+    <circle
+      class="map__mainseat"
+      [class.map__mainseat--taken]="seat.taken && !seat.mine"
+      [class.map__mainseat--mine]="seat.mine"
+      [attr.cx]="seat.cx"
+      [attr.cy]="seat.cy"
+      [attr.r]="seat.mine ? main.mineSeatRadius : main.seatRadius"
+    />
+  }
+  @let seatName = mainSeatName();
+  @if (seatName) {
+    <text
+      class="map__seatname"
+      [attr.x]="seatName.x"
+      [attr.y]="seatName.y"
+      [attr.text-anchor]="seatName.anchor"
+    >
+      {{ seatName.label }}
+    </text>
+  }
+
+  <g [class.map__tap]="interactive()" (click)="pick(mainNo)">
+    <circle
+      class="map__table map__table--main"
+      [attr.cx]="main.cx"
+      [attr.cy]="main.cy"
+      [attr.r]="main.r"
+    />
+    <text class="map__no map__no--main" [attr.x]="main.cx" [attr.y]="main.noY" text-anchor="middle">
+      1
+    </text>
+    <text
+      class="map__kind map__kind--main"
+      [attr.x]="main.cx"
+      [attr.y]="main.labelY"
+      text-anchor="middle"
+    >
+      主桌
+    </text>
+  </g>
+  @for (item of mainDiet(); track item.kind) {
+    <text
+      class="map__diet"
+      [class.map__diet--baby]="item.kind === 'baby'"
+      [attr.x]="item.x"
+      [attr.y]="item.y"
+      [attr.text-anchor]="item.anchor"
+    >
+      {{ item.label }}
+    </text>
+  }
+
   @for (table of tables(); track table.no) {
     @if (table.mine) {
-      <circle class="map__halo" [attr.cx]="table.cx" [attr.cy]="table.cy" r="30" />
-    }
-    @for (seat of table.seats; track $index) {
-      <circle
-        class="map__seat"
-        [class.map__seat--bride]="!table.mine && table.tone === 'bride'"
-        [class.map__seat--groom]="!table.mine && table.tone === 'groom'"
-        [class.map__seat--friend]="!table.mine && table.tone === 'friend'"
-        [class.map__seat--mine]="table.mine"
-        [attr.cx]="seat.cx"
-        [attr.cy]="seat.cy"
-        [attr.r]="seatRadius"
-      />
+      <circle class="map__halo" [attr.cx]="table.cx" [attr.cy]="table.cy" [attr.r]="haloRadius" />
     }
     <g [class.map__tap]="interactive()" (click)="pick(table.no)">
       <circle
@@ -154,26 +168,36 @@
         class="map__no"
         [class.map__no--mine]="table.mine"
         [attr.x]="table.cx"
-        [attr.y]="table.cy + 6"
+        [attr.y]="table.cy - 6"
         text-anchor="middle"
       >
         {{ table.no }}
       </text>
+      <text
+        class="map__kind"
+        [class.map__kind--bride]="!table.mine && table.tone === 'bride'"
+        [class.map__kind--groom]="!table.mine && table.tone === 'groom'"
+        [class.map__kind--friend]="!table.mine && table.tone === 'friend'"
+        [class.map__kind--mine]="table.mine"
+        [attr.x]="table.cx"
+        [attr.y]="table.cy + 15"
+        text-anchor="middle"
+      >
+        {{ table.label }}
+      </text>
     </g>
-    @if (table.vegetarian) {
-      <circle class="map__veg" [attr.cx]="table.vegCx" [attr.cy]="table.vegCy" r="5.5" />
+    @for (item of table.diet; track item.kind) {
+      <text
+        class="map__diet"
+        [class.map__diet--baby]="item.kind === 'baby'"
+        [attr.x]="item.x"
+        [attr.y]="item.y"
+        [attr.text-anchor]="item.anchor"
+      >
+        {{ item.label }}
+      </text>
     }
   }
-
-  <!-- 主桌沒有包在上面的迴圈裡，點擊範圍要自己補一塊透明的圓 -->
-  <circle
-    class="map__hit"
-    [class.map__tap]="interactive()"
-    [attr.cx]="main.cx"
-    [attr.cy]="main.cy"
-    [attr.r]="main.r + 4"
-    (click)="pick(1)"
-  />
 
   <!-- 底部地標，從左到右：相本桌、入口、禮金桌 -->
   <rect

@@ -95,6 +95,21 @@ export class SeatingStore {
     return party ? this.tableInfo(party.table) : null
   })
 
+  /**
+   * 查到的這位賓客在主桌的第幾個位子（1 起算，順時針）。
+   * 不在主桌、或主桌座位表還沒排到他，都回 null —— 平面圖就不標座位。
+   */
+  readonly mainSeat = computed<number | null>(() => {
+    const party = this._selected()
+    if (!party || party.table !== SEATING_MAIN_TABLE.no) {
+      return null
+    }
+    const index = SEATING_MAIN_TABLE.seatNames.findIndex(
+      (name) => name !== '' && (name === party.name || party.aliases.includes(name)),
+    )
+    return index < 0 ? null : index + 1
+  })
+
   /** 同桌其他家庭的代表。代表制名單沒有同行者姓名，只能列到代表這一層。 */
   readonly tableMates = computed<readonly SeatingParty[]>(() => {
     const party = this._selected()
@@ -194,6 +209,16 @@ export class SeatingStore {
 
   peopleAt(table: number): number {
     return this.partiesAt(table).reduce((sum, party) => sum + party.people, 0)
+  }
+
+  /** 一桌總共幾份蔬食套餐。0 代表那一桌沒有人點蔬食。 */
+  vegetarianAt(table: number): number {
+    return this.partiesAt(table).reduce((sum, party) => sum + party.vegetarian, 0)
+  }
+
+  /** 一桌要幾組嬰兒椅＋餐具。 */
+  babySeatsAt(table: number): number {
+    return this.partiesAt(table).reduce((sum, party) => sum + (party.babySeats ?? 0), 0)
   }
 
   /**

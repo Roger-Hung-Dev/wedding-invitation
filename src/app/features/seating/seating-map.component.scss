@@ -2,13 +2,10 @@
 // 配色對齊統籌端 wedding-prep-hub 的平面圖，兩邊看的是同一張圖。
 // tokens 只有粉與金，所以藍色是這張圖自己的色值。
 $groom-zone: #eaf1f8;
-$groom-band: #d6e4f1;
-$groom-line: #a9c6e0;
 $groom-ink: #35628c;
 
-// 女方側：比 --color-bg-blush 更淡一階的底色，與帶狀標頭的兩階粉。
+// 女方側：比 --color-bg-blush 更淡一階的底色。
 $bride-zone: #fcf0f5;
-$bride-band: #f6dce8;
 $bride-ink: #a3416f;
 
 // 朋友段不分男女方，整段用淡金。金字刻意壓深，長輩在手機上才讀得出來。
@@ -16,8 +13,9 @@ $friend-zone: #faf2e2;
 $friend-line: #c2a262;
 $friend-ink: #86682c;
 
-// 蔬食綠點與舞台的米金色，與喜帖的 --color-accent-gold 同一家族但更淡。
-$veg: #15803d;
+// 蔬食綠與嬰兒椅橘，沿用統籌端的兩個色號。
+$veg: #3f9a5a;
+$baby: #e0822c;
 $stage-fill: #f6e7cf;
 
 :host {
@@ -69,108 +67,49 @@ $stage-fill: #f6e7cf;
 .map__stage-text {
   // 比一般標籤大一級：這是賓客對照現場時第一個找的地標。
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   fill: #8a6b1f;
 }
 
+// 欄位標頭帶：實心色帶配白字，和統籌端的匯出版一致。
 .map__band {
-  fill: $bride-band;
-
-  &--groom {
-    fill: $groom-band;
-  }
-}
-
-.map__band-text {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
   fill: $bride-ink;
 
   &--groom {
     fill: $groom-ink;
   }
+}
+
+.map__band-text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text-invert);
 }
 
 // 親戚段與朋友段的分界：兩欄都用金色，和朋友段的底色是一組。
 .map__cut {
   stroke: $friend-line;
   stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
-
-// 每桌外側的類別標籤：白底描邊，底色留給區塊自己，標籤才不會和色塊糊成一片。
-// 朋友桌用金色虛線框，和親戚桌的實線框一眼分得出來。
-.map__seg {
-  fill: var(--color-surface);
-  stroke: $bride-ink;
-  stroke-width: 1;
-
-  &--groom {
-    stroke: $groom-ink;
-  }
-
-  &--friend {
-    stroke: $friend-line;
-    stroke-dasharray: 3 2;
-  }
-
-  // 備註（預備桌）用中性灰框：--color-border-pill 是淡粉，會被當成女方親友的框。
-  &--note {
-    stroke: #c0b2b6;
-    stroke-dasharray: none;
-  }
-}
-
-.map__seg-text {
-  font-family: var(--font-body);
-  // 標籤裡的字：手機寬度下圖會縮到 0.87 倍，11.5px 落到 10px，長輩讀不出來。
-  font-size: 13px;
-  font-weight: 600;
-  fill: $bride-ink;
-
-  &--groom {
-    fill: $groom-ink;
-  }
-
-  &--friend {
-    fill: $friend-ink;
-  }
-
-  &--note {
-    fill: var(--color-text-muted);
-  }
-}
-
-.map__seat {
-  fill: var(--color-border-pill);
-
-  &--main,
-  &--bride {
-    fill: var(--color-border-pill);
-  }
-
-  &--groom {
-    fill: $groom-line;
-  }
-
-  &--friend {
-    fill: $friend-line;
-  }
-
-  &--mine {
-    fill: #f9a8ce;
-  }
+  stroke-dasharray: 4 3;
 }
 
 .map__table {
   fill: var(--color-surface);
   stroke: var(--color-border-pill);
-  stroke-width: 1.3;
+  stroke-width: 2;
+
+  &--main {
+    stroke: var(--color-primary);
+  }
+
+  &--bride {
+    stroke: $bride-ink;
+  }
 
   &--groom {
-    stroke: $groom-line;
+    stroke: $groom-ink;
   }
 
   &--friend {
@@ -180,39 +119,90 @@ $stage-fill: #f6e7cf;
   &--mine {
     fill: var(--color-primary);
     stroke: var(--color-primary);
-    stroke-width: 2.2;
   }
 }
 
-.map__no {
-  // 桌號是整張圖唯一一定要讀得出來的字，所以比其他標籤都大。
+// 圈內的桌號與類別一樣大：賓客是「先找類別、再核桌號」，兩行同等重要。
+.map__no,
+.map__kind {
   font-family: var(--font-body);
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.map__no {
   fill: var(--color-text-main);
+
+  &--main {
+    font-size: 24px;
+  }
 
   &--mine {
     fill: var(--color-text-invert);
   }
 }
 
-.map__main-no {
-  font-family: var(--font-body);
-  font-size: 28px;
-  font-weight: 600;
-  fill: var(--color-text-main);
-}
-
-.map__main-label {
-  font-family: var(--font-body);
-  font-size: 13px;
-  fill: var(--color-text-main);
-}
-
-.map__main-seats {
-  font-family: var(--font-body);
-  font-size: 11.5px;
+.map__kind {
   fill: var(--color-text-muted);
+
+  &--main {
+    font-size: 24px;
+    fill: var(--color-primary);
+  }
+
+  &--bride {
+    fill: $bride-ink;
+  }
+
+  &--groom {
+    fill: $groom-ink;
+  }
+
+  &--friend {
+    fill: $friend-ink;
+  }
+
+  &--mine {
+    fill: var(--color-text-invert);
+  }
+}
+
+// 桌旁的餐點需求。綠色是蔬食、橘色是嬰兒椅，和統籌端的圖同一組顏色。
+.map__diet {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  fill: $veg;
+
+  &--baby {
+    fill: $baby;
+  }
+}
+
+// 主桌的座位點：空位是白底描邊，有人是實心，查到的那位用主色放大。
+.map__mainseat {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 1;
+
+  &--taken {
+    fill: var(--color-primary);
+    opacity: 0.45;
+  }
+
+  &--mine {
+    fill: var(--color-primary);
+    stroke: var(--color-surface);
+    stroke-width: 1.6;
+    opacity: 1;
+  }
+}
+
+.map__seatname {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--color-primary);
 }
 
 .map__halo {
@@ -227,17 +217,13 @@ $stage-fill: #f6e7cf;
 .map__walk {
   fill: none;
   stroke: var(--color-primary);
-  stroke-width: 2.6;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   // 虛線本身不跑減少動態效果的判斷：結果頁的說明文寫「虛線是…路線」，
   // 變成實線就跟文案對不上。流動才是「動態效果」，由下面的媒體查詢關掉。
-  stroke-dasharray: 7 7;
+  stroke-dasharray: 8 8;
   animation: seating-map-walk 1.5s linear infinite;
-}
-
-.map__veg {
-  fill: $veg;
 }
 
 .map__gift {
@@ -252,7 +238,7 @@ $stage-fill: #f6e7cf;
 }
 
 .map__gift-text {
-  font-size: 12.5px;
+  font-size: 15px;
   fill: var(--color-text-muted);
 }
 
@@ -261,21 +247,18 @@ $stage-fill: #f6e7cf;
 }
 
 .map__entry-text {
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 600;
   fill: var(--color-text-invert);
 }
 
 .map__entry-sub {
-  font-size: 11.5px;
+  font-size: 13px;
   fill: var(--color-text-invert-muted);
 }
 
 .map__entry-arrow {
   fill: var(--color-primary);
-}
-
-.map__hit {
-  fill: transparent;
 }
 
 .map__tap {
@@ -302,6 +285,6 @@ $stage-fill: #f6e7cf;
 
 @keyframes seating-map-walk {
   to {
-    stroke-dashoffset: -28;
+    stroke-dashoffset: -32;
   }
 }
