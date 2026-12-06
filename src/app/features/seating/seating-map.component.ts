@@ -43,30 +43,21 @@ interface MapZone {
   seam: boolean
 }
 
-interface MapSegment {
+/** 每一桌外側的標籤。tone 是用色：親友照男女方、朋友金色、備註灰色。 */
+interface MapLabel {
   x: number
   y: number
   width: number
   textX: number
   textY: number
   label: string
-  tone: 'bride' | 'groom' | 'friend'
+  tone: 'bride' | 'groom' | 'friend' | 'note'
 }
 
 interface MapCut {
   x1: number
   x2: number
   y: number
-}
-
-/** 桌子旁邊的備註膠囊，例如第 15 桌的「預備桌」。 */
-interface MapNote {
-  x: number
-  y: number
-  width: number
-  textX: number
-  textY: number
-  label: string
 }
 
 /** 圖的座標系。桌子位置與各種留白都以這個尺寸為基準。 */
@@ -110,7 +101,7 @@ const MAIN_SEAT_RADIUS = 2.9
 const ZONE_TAIL = 39
 const BOTTOM_SPACE = 54
 
-/** 段落膠囊與備註膠囊共用的寬度，貼在各欄外側。 */
+/** 每桌標籤的寬度，貼在各欄外側。 */
 const PILL_WIDTH = 74
 const PILL_X: Record<'bride' | 'groom', number> = { bride: 20, groom: 306 }
 
@@ -248,38 +239,41 @@ export class SeatingMapComponent {
           `${ZONE_RADIUS} v${BAND_HEIGHT - ZONE_RADIUS} h-${ZONE_WIDTH} Z`,
         textX: x + ZONE_WIDTH / 2,
         textY: ZONE_TOP + 20,
-        label: `${area === 'bride' ? '女方' : '男方'}親戚・${rowsOf(area, 'relative').length} 桌`,
+        // 不寫桌數：那一欄的親戚桌後面還接著朋友桌，寫「4 桌」會被讀成整欄只有 4 桌。
+        label: `${area === 'bride' ? '女方' : '男方'}親戚`,
         area,
       }
     }),
   )
 
-  /** 親戚段與朋友段的膠囊標籤，貼在各欄的外側，不壓到桌子。 */
-  protected readonly segments = computed<readonly MapSegment[]>(() => {
-    const out: MapSegment[] = []
-    for (const area of ['bride', 'groom'] as const) {
+  /**
+   * 每一桌外側的標籤：女方親友、男方親友、朋友。貼在各欄外側，不壓到桌子。
+   *
+   * 一桌只掛一個標籤 —— 有備註的桌子改標備註（第 15 桌是「預備桌」），
+   * 不再另外標類別，兩個標籤疊在同一排會互相蓋掉。
+   */
+  protected readonly labels = computed<readonly MapLabel[]>(() =>
+    SEATING_TABLES.flatMap((t): MapLabel[] => {
+      if (t.area === 'main') {
+        return []
+      }
+      const area = t.area as 'bride' | 'groom'
       const x = PILL_X[area]
-      for (const group of ['relative', 'friend'] as const) {
-        const rows = rowsOf(area, group)
-        if (rows.length === 0) {
-          continue
-        }
-        const y = rowY(rows[0].row)
-        // 朋友段不報桌數：朋友桌不分男女方，兩欄各標一個數字（不論分欄數還是報合計）
-        // 都會被讀成「那一側有幾桌朋友」。賓客只要找到自己那桌，桌數對他沒有用。
-        out.push({
+      const y = rowY(t.row)
+      const kind = t.group === 'friend' ? '朋友' : `${area === 'bride' ? '女方' : '男方'}親友`
+      return [
+        {
           x,
           y: y - 10,
           width: PILL_WIDTH,
           textX: x + PILL_WIDTH / 2,
           textY: y + 4,
-          label: group === 'relative' ? `親戚 ${rows.length} 桌` : '朋友席',
-          tone: group === 'friend' ? 'friend' : area,
-        })
-      }
-    }
-    return out
-  })
+          label: t.note ?? kind,
+          tone: t.note ? 'note' : t.group === 'friend' ? 'friend' : area,
+        },
+      ]
+    }),
+  )
 
   /** 親戚段與朋友段之間的分界虛線。兩欄的分界不同高，右欄晚一排。 */
   protected readonly cuts = computed<readonly MapCut[]>(() =>
@@ -289,36 +283,6 @@ export class SeatingMapComponent {
         return []
       }
       return [{ x1: ZONE_X[area] + 8, x2: ZONE_X[area] + ZONE_WIDTH - 8, y }]
-    }),
-  )
-
-  /**
-   * 桌子旁邊的備註。那一排已經有段落膠囊時就不畫，兩個膠囊會疊在一起。
-   */
-  protected readonly notes = computed<readonly MapNote[]>(() =>
-    SEATING_TABLES.flatMap((t) => {
-      if (!t.note || t.area === 'main') {
-        return []
-      }
-      const area = t.area as 'bride' | 'groom'
-      const taken = (['relative', 'friend'] as const)
-        .map((group) => rowsOf(area, group)[0]?.row)
-        .includes(t.row)
-      if (taken) {
-        return []
-      }
-      const x = PILL_X[area]
-      const y = rowY(t.row)
-      return [
-        {
-          x,
-          y: y - 10,
-          width: PILL_WIDTH,
-          textX: x + PILL_WIDTH / 2,
-          textY: y + 4,
-          label: t.note,
-        },
-      ]
     }),
   )
 

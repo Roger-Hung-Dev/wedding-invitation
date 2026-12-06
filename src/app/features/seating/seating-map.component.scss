@@ -13,7 +13,6 @@ $bride-ink: #a3416f;
 
 // 朋友段不分男女方，整段用淡金。金字刻意壓深，長輩在手機上才讀得出來。
 $friend-zone: #faf2e2;
-$friend-seg: #f3e6c9;
 $friend-line: #c2a262;
 $friend-ink: #86682c;
 
@@ -101,22 +100,34 @@ $stage-fill: #f6e7cf;
   stroke-dasharray: 4 4;
 }
 
+// 每桌外側的類別標籤：白底描邊，底色留給區塊自己，標籤才不會和色塊糊成一片。
+// 朋友桌用金色虛線框，和親戚桌的實線框一眼分得出來。
 .map__seg {
-  fill: $bride-band;
+  fill: var(--color-surface);
+  stroke: $bride-ink;
+  stroke-width: 1;
 
   &--groom {
-    fill: $groom-band;
+    stroke: $groom-ink;
   }
 
   &--friend {
-    fill: $friend-seg;
+    stroke: $friend-line;
+    stroke-dasharray: 3 2;
+  }
+
+  // 備註（預備桌）用中性灰框：--color-border-pill 是淡粉，會被當成女方親友的框。
+  &--note {
+    stroke: #c0b2b6;
+    stroke-dasharray: none;
   }
 }
 
 .map__seg-text {
   font-family: var(--font-body);
-  // 膳囊裡的字：手機寬度下圖會縮到 0.87 倍，11.5px 落到 10px，長輩讀不出來。
+  // 標籤裡的字：手機寬度下圖會縮到 0.87 倍，11.5px 落到 10px，長輩讀不出來。
   font-size: 13px;
+  font-weight: 600;
   fill: $bride-ink;
 
   &--groom {
@@ -126,19 +137,10 @@ $stage-fill: #f6e7cf;
   &--friend {
     fill: $friend-ink;
   }
-}
 
-// 桌子的備註（例如預備桌）：白底描邊，刻意不帶區塊色，才不會被當成分區標籤。
-.map__note {
-  fill: var(--color-surface);
-  stroke: var(--color-border-pill);
-  stroke-width: 1;
-}
-
-.map__note-text {
-  font-family: var(--font-body);
-  font-size: 13px;
-  fill: var(--color-text-muted);
+  &--note {
+    fill: var(--color-text-muted);
+  }
 }
 
 .map__seat {

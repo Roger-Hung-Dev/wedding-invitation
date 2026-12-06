@@ -92,40 +92,29 @@
     />
   }
 
-  @for (seg of segments(); track seg.label + seg.x) {
+  <!-- 每桌外側的類別標籤；有備註的桌子標的是備註 -->
+  @for (tag of labels(); track tag.label + tag.y) {
     <rect
       class="map__seg"
-      [class.map__seg--groom]="seg.tone === 'groom'"
-      [class.map__seg--friend]="seg.tone === 'friend'"
-      [attr.x]="seg.x"
-      [attr.y]="seg.y"
-      [attr.width]="seg.width"
+      [class.map__seg--groom]="tag.tone === 'groom'"
+      [class.map__seg--friend]="tag.tone === 'friend'"
+      [class.map__seg--note]="tag.tone === 'note'"
+      [attr.x]="tag.x"
+      [attr.y]="tag.y"
+      [attr.width]="tag.width"
       height="20"
       rx="10"
     />
     <text
       class="map__seg-text"
-      [class.map__seg-text--groom]="seg.tone === 'groom'"
-      [class.map__seg-text--friend]="seg.tone === 'friend'"
-      [attr.x]="seg.textX"
-      [attr.y]="seg.textY"
+      [class.map__seg-text--groom]="tag.tone === 'groom'"
+      [class.map__seg-text--friend]="tag.tone === 'friend'"
+      [class.map__seg-text--note]="tag.tone === 'note'"
+      [attr.x]="tag.textX"
+      [attr.y]="tag.textY"
       text-anchor="middle"
     >
-      {{ seg.label }}
-    </text>
-  }
-
-  @for (note of notes(); track note.label + note.y) {
-    <rect
-      class="map__note"
-      [attr.x]="note.x"
-      [attr.y]="note.y"
-      [attr.width]="note.width"
-      height="20"
-      rx="10"
-    />
-    <text class="map__note-text" [attr.x]="note.textX" [attr.y]="note.textY" text-anchor="middle">
-      {{ note.label }}
+      {{ tag.label }}
     </text>
   }
 
