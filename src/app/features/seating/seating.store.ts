@@ -211,16 +211,6 @@ export class SeatingStore {
     return this.partiesAt(table).reduce((sum, party) => sum + party.people, 0)
   }
 
-  /** 一桌總共幾份蔬食套餐。0 代表那一桌沒有人點蔬食。 */
-  vegetarianAt(table: number): number {
-    return this.partiesAt(table).reduce((sum, party) => sum + party.vegetarian, 0)
-  }
-
-  /** 一桌要幾組嬰兒椅＋餐具。 */
-  babySeatsAt(table: number): number {
-    return this.partiesAt(table).reduce((sum, party) => sum + (party.babySeats ?? 0), 0)
-  }
-
   /**
    * 整桌都是蔬食餐點。
    * 只有每一組的蔬食份數都等於人數才算，否則是個別幾位吃蔬食，講法不一樣。

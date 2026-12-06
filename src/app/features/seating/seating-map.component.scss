@@ -13,9 +13,6 @@ $friend-zone: #faf2e2;
 $friend-line: #c2a262;
 $friend-ink: #86682c;
 
-// 蔬食綠與嬰兒椅橘，沿用統籌端的兩個色號。
-$veg: #3f9a5a;
-$baby: #e0822c;
 $stage-fill: #f6e7cf;
 
 :host {
@@ -122,19 +119,20 @@ $stage-fill: #f6e7cf;
   }
 }
 
-// 圈內的桌號與類別一樣大：賓客是「先找類別、再核桌號」，兩行同等重要。
+// 圈內兩行：桌號比類別大一級。賓客最後要核對的是桌號，
+// 而且桌邊的立牌上只有數字，所以數字要先被看到。
 .map__no,
 .map__kind {
   font-family: var(--font-body);
-  font-size: 17px;
   font-weight: 700;
 }
 
 .map__no {
+  font-size: 22px;
   fill: var(--color-text-main);
 
   &--main {
-    font-size: 24px;
+    font-size: 28px;
   }
 
   &--mine {
@@ -143,10 +141,11 @@ $stage-fill: #f6e7cf;
 }
 
 .map__kind {
+  font-size: 17px;
   fill: var(--color-text-muted);
 
   &--main {
-    font-size: 24px;
+    font-size: 22px;
     fill: var(--color-primary);
   }
 
@@ -164,18 +163,6 @@ $stage-fill: #f6e7cf;
 
   &--mine {
     fill: var(--color-text-invert);
-  }
-}
-
-// 桌旁的餐點需求。綠色是蔬食、橘色是嬰兒椅，和統籌端的圖同一組顏色。
-.map__diet {
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 700;
-  fill: $veg;
-
-  &--baby {
-    fill: $baby;
   }
 }
 

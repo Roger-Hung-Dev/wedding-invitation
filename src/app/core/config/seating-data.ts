@@ -33,8 +33,6 @@ export interface SeatingParty {
   vegetarian: number
   /** 與新人的關係。同名同姓時，這是賓客唯一能自己分辨的依據。 */
   relation: string
-  /** 這一組要幾組嬰兒椅＋餐具。沒有就不填，平面圖那一桌也不會標。 */
-  babySeats?: number
 }
 
 /**
@@ -203,15 +201,7 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '李淑芬', aliases: [], table: 6, people: 2, vegetarian: 2, relation: '女方・表妹' },
   { name: '李麗華', aliases: [], table: 6, people: 3, vegetarian: 3, relation: '女方・姑姑' },
 
-  {
-    name: '洪俊宏',
-    aliases: [],
-    table: 7,
-    people: 5,
-    vegetarian: 0,
-    relation: '男方・堂弟',
-    babySeats: 1,
-  },
+  { name: '洪俊宏', aliases: [], table: 7, people: 5, vegetarian: 0, relation: '男方・堂弟' },
   {
     name: '李春桃',
     aliases: ['春桃姨婆'],
@@ -307,15 +297,7 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   },
   { name: '王柏翰', aliases: [], table: 13, people: 2, vegetarian: 0, relation: '新郎・公司同事' },
   { name: '劉怡君', aliases: [], table: 13, people: 2, vegetarian: 0, relation: '新郎・公司同事' },
-  {
-    name: '洪崇文',
-    aliases: [],
-    table: 13,
-    people: 3,
-    vegetarian: 0,
-    relation: '新郎・公司同事',
-    babySeats: 1,
-  },
+  { name: '洪崇文', aliases: [], table: 13, people: 3, vegetarian: 0, relation: '新郎・公司同事' },
 
   { name: '鄭皓文', aliases: [], table: 14, people: 2, vegetarian: 0, relation: '新郎・社團' },
   {

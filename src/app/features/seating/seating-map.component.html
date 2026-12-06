@@ -137,17 +137,6 @@
       主桌
     </text>
   </g>
-  @for (item of mainDiet(); track item.kind) {
-    <text
-      class="map__diet"
-      [class.map__diet--baby]="item.kind === 'baby'"
-      [attr.x]="item.x"
-      [attr.y]="item.y"
-      [attr.text-anchor]="item.anchor"
-    >
-      {{ item.label }}
-    </text>
-  }
 
   @for (table of tables(); track table.no) {
     @if (table.mine) {
@@ -168,7 +157,7 @@
         class="map__no"
         [class.map__no--mine]="table.mine"
         [attr.x]="table.cx"
-        [attr.y]="table.cy - 6"
+        [attr.y]="table.cy - 8"
         text-anchor="middle"
       >
         {{ table.no }}
@@ -186,17 +175,6 @@
         {{ table.label }}
       </text>
     </g>
-    @for (item of table.diet; track item.kind) {
-      <text
-        class="map__diet"
-        [class.map__diet--baby]="item.kind === 'baby'"
-        [attr.x]="item.x"
-        [attr.y]="item.y"
-        [attr.text-anchor]="item.anchor"
-      >
-        {{ item.label }}
-      </text>
-    }
   }
 
   <!-- 底部地標，從左到右：相本桌、入口、禮金桌 -->

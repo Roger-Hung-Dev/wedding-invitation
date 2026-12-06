@@ -5,16 +5,6 @@ import { SeatingStore } from './seating.store'
 /** 桌子的用色。親戚桌照男女方分色，朋友桌不分男女方，一律金色。 */
 type MapTone = 'bride' | 'groom' | 'friend'
 
-/** 桌子旁邊的餐點需求，由上往下排。 */
-interface MapDiet {
-  kind: 'veg' | 'baby'
-  x: number
-  y: number
-  /** 文字往哪一邊長。桌子在左欄時靠右對齊，字才不會掉出色塊。 */
-  anchor: 'start' | 'end'
-  label: string
-}
-
 interface MapTable {
   no: number
   tone: MapTone
@@ -23,7 +13,6 @@ interface MapTable {
   /** 圈內下面那一行：類別，或那一桌的備註（例如預備桌）。 */
   label: string
   mine: boolean
-  diet: readonly MapDiet[]
 }
 
 /** 主桌的一個座位點。 */
@@ -81,8 +70,8 @@ const BAND_HEIGHT = 28
 /** 主桌：比一般桌大一圈，外圈有 12 個座位點（1 號在靠舞台的正上方，順時針）。 */
 const MAIN_CX = CENTER
 // 主桌和舞台之間留得比統籌端寬：1 號位的名牌掛在座位點正上方，
-// 照原本的高度會壓到舞台那一塊。
-const MAIN_CY = 150
+// 照原本的高度會壓到舞台那一塊（舞台本身也一起往上移）。
+const MAIN_CY = 148
 const MAIN_RADIUS = 38
 const MAIN_SEAT_RING = MAIN_RADIUS + 9
 const MAIN_SEAT_RADIUS = 4.2
@@ -144,11 +133,11 @@ export class SeatingMapComponent {
   /** 舞台：整張圖最上面的地標，賓客靠它分辨圖的方向。 */
   protected readonly stage = {
     x: CENTER - 120,
-    y: 24,
+    y: 10,
     width: 240,
     height: 36,
     textX: CENTER,
-    textY: 49,
+    textY: 35,
   }
 
   /** 中間的紅毯走道。 */
@@ -163,8 +152,8 @@ export class SeatingMapComponent {
     cx: MAIN_CX,
     cy: MAIN_CY,
     r: MAIN_RADIUS,
-    noY: MAIN_CY - 6,
-    labelY: MAIN_CY + 21,
+    noY: MAIN_CY - 8,
+    labelY: MAIN_CY + 19,
     seatRadius: MAIN_SEAT_RADIUS,
     mineSeatRadius: MAIN_SEAT_MINE_RADIUS,
   }
@@ -221,19 +210,9 @@ export class SeatingMapComponent {
         cy,
         label: t.note ?? kind,
         mine: t.no === mine,
-        // 餐點需求標在色塊外側那一邊：中間留給從入口走過來的那條路線。
-        diet:
-          area === 'bride'
-            ? this.dietOf(t.no, cx - TABLE_RADIUS - 9, cy, 'end')
-            : this.dietOf(t.no, cx + TABLE_RADIUS + 9, cy, 'start'),
       }
     })
   })
-
-  /** 主桌旁邊的蔬食與嬰兒椅，放在圖的最左邊，不壓到座位點與姓名。 */
-  protected readonly mainDiet = computed<readonly MapDiet[]>(() =>
-    this.dietOf(SEATING_MAIN_TABLE.no, 22, MAIN_CY),
-  )
 
   /**
    * 主桌的 12 個座位點。排到人的位子是實心的；
@@ -351,30 +330,6 @@ export class SeatingMapComponent {
     if (this.interactive()) {
       this.tablePick.emit(no)
     }
-  }
-
-  /** 一桌的蔬食與嬰兒椅份數。兩個都沒有就不標，圖上少一行字。 */
-  private dietOf(
-    table: number,
-    x: number,
-    cy: number,
-    anchor: 'start' | 'end' = 'start',
-  ): readonly MapDiet[] {
-    const items: { kind: 'veg' | 'baby'; label: string }[] = []
-    const veg = this.store.vegetarianAt(table)
-    const baby = this.store.babySeatsAt(table)
-    if (veg > 0) {
-      items.push({ kind: 'veg', label: `蔬食 ${veg}` })
-    }
-    if (baby > 0) {
-      items.push({ kind: 'baby', label: `嬰兒椅 ${baby}` })
-    }
-    return items.map((item, i) => ({
-      ...item,
-      x,
-      anchor,
-      y: round(cy + (i - (items.length - 1) / 2) * 20 + 5.5),
-    }))
   }
 
   /**
