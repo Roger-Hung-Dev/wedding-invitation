@@ -8,6 +8,9 @@
         <span class="tbl__no">{{ no }}</span>
         <span class="tbl__zone">
           {{ info.areaLabel }}・{{ info.groupLabel }}
+          @if (info.note) {
+            　{{ info.note }}
+          }
           @if (info.vegetarian) {
             　蔬食桌
           }
@@ -24,7 +27,11 @@
           <li>
             {{ party.name }}
             <span class="tbl__n">
-              （{{ party.people }} 位@if (party.vegetarian > 0) {・{{ party.vegetarian }} 蔬食}）
+              （{{ party.people }} 位
+              @if (party.vegetarian > 0) {
+                ・{{ party.vegetarian }} 蔬食
+              }
+              ）
             </span>
           </li>
         }

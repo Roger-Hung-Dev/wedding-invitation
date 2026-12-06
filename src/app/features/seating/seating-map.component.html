@@ -10,24 +10,39 @@
 >
   <rect class="map__paper" x="0" y="0" [attr.width]="viewWidth" [attr.height]="viewHeight" />
 
-  <rect
-    class="map__zone map__zone--bride"
-    x="14"
-    [attr.y]="zoneTop"
-    [attr.width]="zoneWidth"
-    [attr.height]="zoneHeight"
-    [attr.rx]="zoneRadius"
-  />
-  <rect
-    class="map__zone map__zone--groom"
-    x="218"
-    [attr.y]="zoneTop"
-    [attr.width]="zoneWidth"
-    [attr.height]="zoneHeight"
-    [attr.rx]="zoneRadius"
-  />
+  @for (zone of zones(); track $index) {
+    <rect
+      class="map__zone"
+      [class.map__zone--bride]="zone.tone === 'bride'"
+      [class.map__zone--groom]="zone.tone === 'groom'"
+      [class.map__zone--friend]="zone.tone === 'friend'"
+      [attr.x]="zone.x"
+      [attr.y]="zone.y"
+      [attr.width]="zone.width"
+      [attr.height]="zone.height"
+      [attr.rx]="zone.radius"
+    />
+    <!-- 親戚段下緣接上朋友段的那一道接縫，用直角補平圓角留下的缺口 -->
+    @if (zone.seam) {
+      <rect
+        class="map__zone"
+        [class.map__zone--bride]="zone.tone === 'bride'"
+        [class.map__zone--groom]="zone.tone === 'groom'"
+        [attr.x]="zone.x"
+        [attr.y]="zone.y + zone.height - zone.radius"
+        [attr.width]="zone.width"
+        [attr.height]="zone.radius"
+      />
+    }
+  }
 
-  <rect class="map__aisle" x="186" [attr.y]="zoneTop" width="28" [attr.height]="zoneHeight" />
+  <rect
+    class="map__aisle"
+    x="186"
+    [attr.y]="zoneTop"
+    width="28"
+    [attr.height]="zoneBottom - zoneTop"
+  />
   <line class="map__aisle-edge" x1="186" [attr.y1]="zoneTop" x2="186" [attr.y2]="zoneBottom" />
   <line class="map__aisle-edge" x1="214" [attr.y1]="zoneTop" x2="214" [attr.y2]="zoneBottom" />
 
@@ -48,7 +63,9 @@
     [attr.cy]="main.cy"
     [attr.r]="main.r"
   />
-  <text class="map__main-no" [attr.x]="main.cx" [attr.y]="main.cy + 10" text-anchor="middle">1</text>
+  <text class="map__main-no" [attr.x]="main.cx" [attr.y]="main.cy + 10" text-anchor="middle">
+    1
+  </text>
   <text class="map__main-label" x="245" [attr.y]="main.cy - 4">主桌</text>
   <text class="map__main-seats" x="245" [attr.y]="main.cy + 13">12 位</text>
 
@@ -65,10 +82,9 @@
     </text>
   }
 
-  @for (cut of cuts(); track cut.area) {
+  @for (cut of cuts(); track $index) {
     <line
       class="map__cut"
-      [class.map__cut--groom]="cut.area === 'groom'"
       [attr.x1]="cut.x1"
       [attr.y1]="cut.y"
       [attr.x2]="cut.x2"
@@ -76,11 +92,11 @@
     />
   }
 
-  @for (seg of segments(); track seg.label + seg.area) {
+  @for (seg of segments(); track seg.label + seg.x) {
     <rect
       class="map__seg"
-      [class.map__seg--groom]="seg.area === 'groom'"
-      [class.map__seg--friend]="seg.label.startsWith('朋友')"
+      [class.map__seg--groom]="seg.tone === 'groom'"
+      [class.map__seg--friend]="seg.tone === 'friend'"
       [attr.x]="seg.x"
       [attr.y]="seg.y"
       [attr.width]="seg.width"
@@ -89,12 +105,27 @@
     />
     <text
       class="map__seg-text"
-      [class.map__seg-text--groom]="seg.area === 'groom'"
+      [class.map__seg-text--groom]="seg.tone === 'groom'"
+      [class.map__seg-text--friend]="seg.tone === 'friend'"
       [attr.x]="seg.textX"
       [attr.y]="seg.textY"
       text-anchor="middle"
     >
       {{ seg.label }}
+    </text>
+  }
+
+  @for (note of notes(); track note.label + note.y) {
+    <rect
+      class="map__note"
+      [attr.x]="note.x"
+      [attr.y]="note.y"
+      [attr.width]="note.width"
+      height="20"
+      rx="10"
+    />
+    <text class="map__note-text" [attr.x]="note.textX" [attr.y]="note.textY" text-anchor="middle">
+      {{ note.label }}
     </text>
   }
 
@@ -110,8 +141,9 @@
     @for (seat of table.seats; track $index) {
       <circle
         class="map__seat"
-        [class.map__seat--bride]="!table.mine && table.area === 'bride'"
-        [class.map__seat--groom]="!table.mine && table.area === 'groom'"
+        [class.map__seat--bride]="!table.mine && table.tone === 'bride'"
+        [class.map__seat--groom]="!table.mine && table.tone === 'groom'"
+        [class.map__seat--friend]="!table.mine && table.tone === 'friend'"
         [class.map__seat--mine]="table.mine"
         [attr.cx]="seat.cx"
         [attr.cy]="seat.cy"
@@ -121,8 +153,9 @@
     <g [class.map__tap]="interactive()" (click)="pick(table.no)">
       <circle
         class="map__table"
-        [class.map__table--bride]="!table.mine && table.area === 'bride'"
-        [class.map__table--groom]="!table.mine && table.area === 'groom'"
+        [class.map__table--bride]="!table.mine && table.tone === 'bride'"
+        [class.map__table--groom]="!table.mine && table.tone === 'groom'"
+        [class.map__table--friend]="!table.mine && table.tone === 'friend'"
         [class.map__table--mine]="table.mine"
         [attr.cx]="table.cx"
         [attr.cy]="table.cy"
@@ -153,11 +186,64 @@
     (click)="pick(1)"
   />
 
-  <rect class="map__gift" x="22" y="674" width="86" height="24" rx="7" />
-  <text class="map__gift-text" x="65" y="690" text-anchor="middle">禮金桌</text>
+  <!-- 底部地標，從左到右：相本桌、入口、禮金桌 -->
+  <rect
+    class="map__gift"
+    [attr.x]="marks.album.x"
+    [attr.y]="marks.album.y"
+    [attr.width]="marks.album.width"
+    [attr.height]="marks.album.height"
+    rx="7"
+  />
+  <text
+    class="map__gift-text"
+    [attr.x]="marks.album.textX"
+    [attr.y]="marks.album.textY"
+    text-anchor="middle"
+  >
+    相本桌
+  </text>
 
-  <rect class="map__entry" x="138" y="672" width="124" height="30" rx="9" />
-  <text class="map__entry-text" x="200" y="685" text-anchor="middle">入口</text>
-  <text class="map__entry-sub" x="200" y="697" text-anchor="middle">你在這</text>
-  <path class="map__entry-arrow" d="M152 694 L152 680 L145 687 Z" />
+  <rect
+    class="map__gift"
+    [attr.x]="marks.gift.x"
+    [attr.y]="marks.gift.y"
+    [attr.width]="marks.gift.width"
+    [attr.height]="marks.gift.height"
+    rx="7"
+  />
+  <text
+    class="map__gift-text"
+    [attr.x]="marks.gift.textX"
+    [attr.y]="marks.gift.textY"
+    text-anchor="middle"
+  >
+    禮金桌
+  </text>
+
+  <rect
+    class="map__entry"
+    [attr.x]="marks.entry.x"
+    [attr.y]="marks.entry.y"
+    [attr.width]="marks.entry.width"
+    [attr.height]="marks.entry.height"
+    rx="9"
+  />
+  <text
+    class="map__entry-text"
+    [attr.x]="marks.entry.textX"
+    [attr.y]="marks.entry.textY"
+    text-anchor="middle"
+  >
+    入口
+  </text>
+  <text
+    class="map__entry-sub"
+    [attr.x]="marks.entry.textX"
+    [attr.y]="marks.entry.subY"
+    text-anchor="middle"
+  >
+    你在這
+  </text>
+  <path class="map__entry-arrow" [attr.d]="marks.entry.arrow" />
 </svg>

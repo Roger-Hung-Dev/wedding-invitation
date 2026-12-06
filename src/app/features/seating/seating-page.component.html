@@ -52,6 +52,9 @@
             {{ shown }} 桌
             <span class="tableinfo__zone">
               {{ info.areaLabel }}・{{ info.groupLabel }}
+              @if (info.note) {
+                　{{ info.note }}
+              }
               @if (info.vegetarian) {
                 <span class="vegtag">蔬食桌</span>
               }

@@ -24,6 +24,8 @@ export interface SeatingTableInfo {
   people: number
   /** 整桌都是蔬食餐點。 */
   vegetarian: boolean
+  /** 那一桌的備註，例如「預備桌」。沒有備註時是 undefined。 */
+  note?: string
 }
 
 /** 候選清單最多列幾位。再多就要賓客多打一個字，一次列太多反而選不出來。 */
@@ -212,13 +214,13 @@ export class SeatingStore {
       route: this.routeOf(found),
       people: this.peopleAt(table),
       vegetarian: this.isVegetarianTable(table),
+      note: found.note,
     }
   }
 
   private matches(query: string): readonly SeatingParty[] {
     return SEATING_PARTIES.filter(
-      (party) =>
-        party.name.includes(query) || party.aliases.some((alias) => alias.includes(query)),
+      (party) => party.name.includes(query) || party.aliases.some((alias) => alias.includes(query)),
     )
   }
 

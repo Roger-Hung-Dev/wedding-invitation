@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core'
-import { SEATING_MAIN_TABLE, SEATING_TABLES, SeatingArea } from '../../core/config/seating-data'
+import { SEATING_MAIN_TABLE, SEATING_TABLES } from '../../core/config/seating-data'
 import { SeatingStore } from './seating.store'
 
 interface SeatDot {
@@ -7,9 +7,12 @@ interface SeatDot {
   cy: number
 }
 
+/** 桌子的用色。親戚桌照男女方分色，朋友桌不分男女方，一律金色。 */
+type MapTone = 'main' | 'bride' | 'groom' | 'friend'
+
 interface MapTable {
   no: number
-  area: SeatingArea
+  tone: MapTone
   cx: number
   cy: number
   seats: readonly SeatDot[]
@@ -25,7 +28,19 @@ interface MapBand {
   textX: number
   textY: number
   label: string
-  area: SeatingArea
+  area: 'bride' | 'groom'
+}
+
+/** 兩欄的底色。親戚段用男女方色，朋友段（接在後面那一截）用淡金。 */
+interface MapZone {
+  x: number
+  y: number
+  width: number
+  height: number
+  radius: number
+  tone: 'bride' | 'groom' | 'friend'
+  /** 朋友段接上來的那一道接縫，用直角補平，不然會看到一個圓角缺口。 */
+  seam: boolean
 }
 
 interface MapSegment {
@@ -35,38 +50,46 @@ interface MapSegment {
   textX: number
   textY: number
   label: string
-  area: SeatingArea
+  tone: 'bride' | 'groom' | 'friend'
 }
 
 interface MapCut {
   x1: number
   x2: number
   y: number
-  area: SeatingArea
+}
+
+/** 桌子旁邊的備註膠囊，例如第 15 桌的「預備桌」。 */
+interface MapNote {
+  x: number
+  y: number
+  width: number
+  textX: number
+  textY: number
+  label: string
 }
 
 /** 圖的座標系。桌子位置與各種留白都以這個尺寸為基準。 */
 const VIEW_WIDTH = 400
-const VIEW_HEIGHT = 712
 
-/** 左右兩欄色塊的上下緣。 */
+/** 左右兩欄色塊的上緣與寬度。 */
 const ZONE_TOP = 162
-const ZONE_BOTTOM = 666
 const ZONE_WIDTH = 168
 const ZONE_RADIUS = 14
+const ZONE_X: Record<'bride' | 'groom', number> = { bride: 14, groom: 218 }
 
 /** 標頭帶的高度，區塊頂端那一條深色帶。 */
 const BAND_HEIGHT = 28
 
 /**
- * 八排的縱向位置，男方那一欄直接照用。
- * 排距 58 是配合桌子與椅子的尺寸算出來的：一圈椅子的外緣半徑 27.1，
- * 上下兩排之間還留 3.8 的空隙，再密就會疊在一起。
+ * 第一排的縱向位置與排距。
+ *
+ * 兩欄固定排距、同一排左右對齊 —— 賓客在現場是「由前往後數第幾排」找自己那桌，
+ * 兩邊對不齊就數不出來。排距 58 是配合桌子與椅子的尺寸算出來的：
+ * 一圈椅子的外緣半徑 27.1，上下兩排之間還留 3.8 的空隙，再密就會疊在一起。
  */
-const ROW_Y = [196, 254, 312, 370, 428, 486, 544, 602] as const
-
-/** 桌子整體下移的量，讓出區塊頂端標頭帶的位置。 */
-const ROW_SHIFT = 25
+const ROW_FIRST_Y = 221
+const ROW_STEP = 58
 
 const COLUMN_X: Record<'bride' | 'groom', number> = { bride: 128, groom: 272 }
 
@@ -83,8 +106,16 @@ const MAIN_RADIUS = 26
 const MAIN_SEAT_GAP = 8
 const MAIN_SEAT_RADIUS = 2.9
 
+/** 最後一排到色塊下緣、色塊下緣到圖底的留白。 */
+const ZONE_TAIL = 39
+const BOTTOM_SPACE = 54
+
+/** 段落膠囊與備註膠囊共用的寬度，貼在各欄外側。 */
+const PILL_WIDTH = 74
+const PILL_X: Record<'bride' | 'groom', number> = { bride: 20, groom: 306 }
+
 /**
- * 宴會廳平面圖（三種比稿裡定案的「場地導航」那一版）。
+ * 宴會廳平面圖（配置以統籌端 wedding-prep-hub 的那一版為準）。
  *
  * 畫出舞台、紅毯走道、入口、禮金桌這些地標，讓賓客站在門口能把圖對上現場；
  * 自己那一桌會脈動，並從入口畫一條會走動的虛線過去。
@@ -108,14 +139,13 @@ export class SeatingMapComponent {
 
   readonly tablePick = output<number>()
 
-  protected readonly viewBox = `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`
   protected readonly viewWidth = VIEW_WIDTH
-  protected readonly viewHeight = VIEW_HEIGHT
+  protected readonly viewHeight = lastRowBottom() + BOTTOM_SPACE
+  protected readonly viewBox = `0 0 ${VIEW_WIDTH} ${lastRowBottom() + BOTTOM_SPACE}`
   protected readonly zoneTop = ZONE_TOP
-  protected readonly zoneBottom = ZONE_BOTTOM
+  protected readonly zoneBottom = lastRowBottom()
   protected readonly zoneWidth = ZONE_WIDTH
   protected readonly zoneRadius = ZONE_RADIUS
-  protected readonly zoneHeight = ZONE_BOTTOM - ZONE_TOP
   protected readonly main = {
     cx: MAIN_CX,
     cy: MAIN_CY,
@@ -126,14 +156,50 @@ export class SeatingMapComponent {
   protected readonly tableRadius = TABLE_RADIUS
   protected readonly seatRadius = SEAT_RADIUS
 
+  /**
+   * 圖底部的三個地標，從左到右：相本桌、入口、禮金桌。
+   * 入口對準紅毯走道的中線，賓客從門口看進去的方向就和圖上一致。
+   */
+  protected readonly marks = {
+    album: {
+      x: 78,
+      y: lastRowBottom() + 8,
+      width: 66,
+      height: 24,
+      textX: 111,
+      textY: lastRowBottom() + 24,
+    },
+    gift: {
+      x: 256,
+      y: lastRowBottom() + 8,
+      width: 86,
+      height: 24,
+      textX: 299,
+      textY: lastRowBottom() + 24,
+    },
+    entry: {
+      x: 160,
+      y: lastRowBottom() + 6,
+      width: 80,
+      height: 30,
+      textX: 200,
+      textY: lastRowBottom() + 19,
+      subY: lastRowBottom() + 31,
+      // 方塊下方的箭頭指向廳內，標出賓客進門後的走向；
+      // 入口方塊收窄成一個走道寬度後，箭頭放不進方塊裡，改放在下緣。
+      arrow: `M200 ${lastRowBottom() + 36} L194 ${lastRowBottom() + 44} L206 ${lastRowBottom() + 44} Z`,
+    },
+  }
+
   protected readonly tables = computed<readonly MapTable[]>(() => {
     const mine = this.highlight()
     return SEATING_TABLES.filter((t) => t.area !== 'main').map((t) => {
-      const cx = COLUMN_X[t.area as 'bride' | 'groom']
-      const cy = this.rowY(t.area, t.row)
+      const area = t.area as 'bride' | 'groom'
+      const cx = COLUMN_X[area]
+      const cy = rowY(t.row)
       return {
         no: t.no,
-        area: t.area,
+        tone: t.group === 'friend' ? ('friend' as const) : area,
         cx,
         cy,
         seats: ringOf(cx, cy, TABLE_RADIUS + SEAT_GAP, SEATS_PER_TABLE),
@@ -145,10 +211,35 @@ export class SeatingMapComponent {
     })
   })
 
+  /**
+   * 兩欄的底色。先整欄鋪淡金（朋友段），再把親戚段那一截蓋上男女方色 ——
+   * 這樣只要畫兩塊，不必為兩段各算一次圓角。
+   */
+  protected readonly zones = computed<readonly MapZone[]>(() =>
+    (['bride', 'groom'] as const).flatMap((area): MapZone[] => {
+      const x = ZONE_X[area]
+      const full = {
+        x,
+        y: ZONE_TOP,
+        width: ZONE_WIDTH,
+        radius: ZONE_RADIUS,
+        seam: false,
+      }
+      const cut = this.cutY(area)
+      if (cut === null) {
+        return [{ ...full, height: lastRowBottom() - ZONE_TOP, tone: area }]
+      }
+      return [
+        { ...full, height: lastRowBottom() - ZONE_TOP, tone: 'friend' as const },
+        { ...full, height: cut - ZONE_TOP, tone: area, seam: true },
+      ]
+    }),
+  )
+
   /** 兩欄的標頭帶。圓角只做上面兩個角，才貼合區塊色塊的形狀。 */
   protected readonly bands = computed<readonly MapBand[]>(() =>
     (['bride', 'groom'] as const).map((area) => {
-      const x = area === 'bride' ? 14 : 218
+      const x = ZONE_X[area]
       const inner = ZONE_WIDTH - ZONE_RADIUS * 2
       return {
         d:
@@ -157,7 +248,7 @@ export class SeatingMapComponent {
           `${ZONE_RADIUS} v${BAND_HEIGHT - ZONE_RADIUS} h-${ZONE_WIDTH} Z`,
         textX: x + ZONE_WIDTH / 2,
         textY: ZONE_TOP + 20,
-        label: `${area === 'bride' ? '女方' : '男方'}親友・${this.countIn(area)} 桌`,
+        label: `${area === 'bride' ? '女方' : '男方'}親戚・${rowsOf(area, 'relative').length} 桌`,
         area,
       }
     }),
@@ -167,44 +258,65 @@ export class SeatingMapComponent {
   protected readonly segments = computed<readonly MapSegment[]>(() => {
     const out: MapSegment[] = []
     for (const area of ['bride', 'groom'] as const) {
-      const x = area === 'bride' ? 20 : 306
-      const width = 74
+      const x = PILL_X[area]
       for (const group of ['relative', 'friend'] as const) {
-        const rows = SEATING_TABLES.filter((t) => t.area === area && t.group === group)
+        const rows = rowsOf(area, group)
         if (rows.length === 0) {
           continue
         }
-        const y = this.rowY(area, rows[0].row)
+        const y = rowY(rows[0].row)
+        // 朋友段不報桌數：朋友桌不分男女方，兩欄各標一個數字（不論分欄數還是報合計）
+        // 都會被讀成「那一側有幾桌朋友」。賓客只要找到自己那桌，桌數對他沒有用。
         out.push({
           x,
           y: y - 10,
-          width,
-          textX: x + width / 2,
+          width: PILL_WIDTH,
+          textX: x + PILL_WIDTH / 2,
           textY: y + 4,
-          label: `${group === 'relative' ? '親戚' : '朋友'} ${rows.length} 桌`,
-          area,
+          label: group === 'relative' ? `親戚 ${rows.length} 桌` : '朋友席',
+          tone: group === 'friend' ? 'friend' : area,
         })
       }
     }
     return out
   })
 
-  /** 親戚段與朋友段之間的分界虛線。 */
+  /** 親戚段與朋友段之間的分界虛線。兩欄的分界不同高，右欄晚一排。 */
   protected readonly cuts = computed<readonly MapCut[]>(() =>
     (['bride', 'groom'] as const).flatMap((area) => {
-      const relatives = SEATING_TABLES.filter((t) => t.area === area && t.group === 'relative')
-      const friends = SEATING_TABLES.filter((t) => t.area === area && t.group === 'friend')
-      if (relatives.length === 0 || friends.length === 0) {
+      const y = this.cutY(area)
+      if (y === null) {
         return []
       }
-      const last = this.rowY(area, relatives[relatives.length - 1].row)
-      const first = this.rowY(area, friends[0].row)
+      return [{ x1: ZONE_X[area] + 8, x2: ZONE_X[area] + ZONE_WIDTH - 8, y }]
+    }),
+  )
+
+  /**
+   * 桌子旁邊的備註。那一排已經有段落膠囊時就不畫，兩個膠囊會疊在一起。
+   */
+  protected readonly notes = computed<readonly MapNote[]>(() =>
+    SEATING_TABLES.flatMap((t) => {
+      if (!t.note || t.area === 'main') {
+        return []
+      }
+      const area = t.area as 'bride' | 'groom'
+      const taken = (['relative', 'friend'] as const)
+        .map((group) => rowsOf(area, group)[0]?.row)
+        .includes(t.row)
+      if (taken) {
+        return []
+      }
+      const x = PILL_X[area]
+      const y = rowY(t.row)
       return [
         {
-          x1: area === 'bride' ? 22 : 226,
-          x2: area === 'bride' ? 174 : 378,
-          y: (last + first) / 2,
-          area,
+          x,
+          y: y - 10,
+          width: PILL_WIDTH,
+          textX: x + PILL_WIDTH / 2,
+          textY: y + 4,
+          label: t.note,
         },
       ]
     }),
@@ -224,7 +336,7 @@ export class SeatingMapComponent {
       return null
     }
     const stop = table.cx < MAIN_CX ? table.cx + TABLE_RADIUS + 10 : table.cx - TABLE_RADIUS - 10
-    return `200,670 200,${table.cy} ${stop},${table.cy}`
+    return `200,${this.marks.entry.y} 200,${table.cy} ${stop},${table.cy}`
   })
 
   private readonly store = inject(SeatingStore)
@@ -236,27 +348,35 @@ export class SeatingMapComponent {
   }
 
   /**
-   * 某一排的縱向位置。
-   *
-   * 女方只有 5 桌、男方 8 桌，女方那 5 桌刻意「拉開」排滿和男方一樣的長度 ——
-   * 左右兩欄一樣長，不會一邊長一邊短，而且女方那欄的桌距更寬，長輩走動的空間更大。
+   * 某一欄親戚段與朋友段的分界高度，取兩排的中間。
+   * 那一欄沒有朋友桌（或整欄都是朋友桌）時回 null，代表不必分段。
    */
-  private rowY(area: SeatingArea, row: number): number {
-    if (area === 'main') {
-      return MAIN_CY
+  private cutY(area: 'bride' | 'groom'): number | null {
+    const relatives = rowsOf(area, 'relative')
+    const friends = rowsOf(area, 'friend')
+    if (relatives.length === 0 || friends.length === 0) {
+      return null
     }
-    if (area === 'groom') {
-      return ROW_Y[row - 1] + ROW_SHIFT
-    }
-    const rows = this.countIn('bride')
-    const first = ROW_Y[0]
-    const last = ROW_Y[ROW_Y.length - 1]
-    return first + ((last - first) * (row - 1)) / (rows - 1) + ROW_SHIFT
+    return (rowY(relatives[relatives.length - 1].row) + rowY(friends[0].row)) / 2
   }
+}
 
-  private countIn(area: SeatingArea): number {
-    return SEATING_TABLES.filter((t) => t.area === area).length
-  }
+/** 第幾排的縱向位置。兩欄共用同一組，所以同一排左右一定對齊。 */
+function rowY(row: number): number {
+  return ROW_FIRST_Y + (row - 1) * ROW_STEP
+}
+
+/** 某一欄某一類的桌子，照排序由前往後。 */
+function rowsOf(area: 'bride' | 'groom', group: 'relative' | 'friend') {
+  return SEATING_TABLES.filter((t) => t.area === area && t.group === group).sort(
+    (a, b) => a.row - b.row,
+  )
+}
+
+/** 兩欄色塊的下緣。最後一排再往下留一點，椅子才不會壓在色塊邊線上。 */
+function lastRowBottom(): number {
+  const last = Math.max(...SEATING_TABLES.map((t) => t.row))
+  return rowY(last) + ZONE_TAIL
 }
 
 /** 一圈均勻分布的點，用來畫桌子周圍的椅子。第一個點在正上方。 */
