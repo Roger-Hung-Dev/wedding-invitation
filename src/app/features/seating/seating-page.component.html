@@ -15,7 +15,7 @@
 
     @case ('map') {
       <div class="subhead">
-        <button class="back" type="button" (click)="store.goTo('result')">
+        <button class="back" type="button" (click)="store.goTo('search')">
           <app-icon name="chevron-left" [size]="18" />
           返回
         </button>
@@ -23,6 +23,15 @@
       </div>
 
       <div class="mapbody">
+        <!-- 圖例擺在圖的正上方：先知道圈圈的顏色代表什麼，下面那張圖才看得懂 -->
+        <ul class="legend">
+          <li class="legend__item"><span class="legend__dot legend__dot--bride"></span>女方親戚</li>
+          <li class="legend__item"><span class="legend__dot legend__dot--groom"></span>男方親戚</li>
+          <li class="legend__item"><span class="legend__dot legend__dot--friend"></span>朋友</li>
+          <li class="legend__item"><span class="legend__dot legend__dot--mine"></span>你的桌</li>
+          <li class="legend__item"><span class="legend__line"></span>從入口走到你那桌</li>
+        </ul>
+
         <div class="mapstage">
           <app-seating-map
             [highlight]="store.selected()?.table ?? null"

@@ -129,6 +129,8 @@ export class SeatingMapComponent {
   protected readonly zoneWidth = ZONE_WIDTH
   protected readonly tableRadius = TABLE_RADIUS
   protected readonly haloRadius = TABLE_RADIUS + 11
+  /** 主桌的脈動圈要繞過外面那一圈座位點，所以比一般桌的大。 */
+  protected readonly mainHaloRadius = MAIN_SEAT_RING + 10
 
   /** 舞台：整張圖最上面的地標，賓客靠它分辨圖的方向。 */
   protected readonly stage = {
@@ -309,12 +311,16 @@ export class SeatingMapComponent {
 
   /**
    * 從入口走到自己那桌的路線：沿紅毯走到那一排，再轉進去。
-   * 沒有標記任何一桌、或標的是主桌時不畫 —— 主桌就在舞台正前方，不需要指路。
+   * 主桌在舞台正前方、就在走道的盡頭，所以路線一路直走到主桌下緣就停，
+   * 不轉彎也不壓到那一圈座位點。
    */
   protected readonly walk = computed<string | null>(() => {
     const mine = this.highlight()
-    if (!mine || mine === SEATING_MAIN_TABLE.no) {
+    if (!mine) {
       return null
+    }
+    if (mine === SEATING_MAIN_TABLE.no) {
+      return `${CENTER},${this.marks.entry.y} ${CENTER},${MAIN_CY + MAIN_SEAT_RING + 10}`
     }
     const table = this.tables().find((t) => t.no === mine)
     if (!table) {

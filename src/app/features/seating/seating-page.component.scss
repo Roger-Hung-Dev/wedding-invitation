@@ -77,6 +77,64 @@
   overflow: auto;
 }
 
+// 圖例的用色要和平面圖本身同一組，不然賓客對不上。
+$bride-ink: #a3416f;
+$groom-ink: #35628c;
+$friend-line: #c2a262;
+
+// 圖例：一列一列自動換行，窄螢幕也不會把版面撐寬。
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 14px;
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.legend__dot {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--color-border-pill);
+  border-radius: 50%;
+  background: var(--color-surface);
+
+  &--bride {
+    border-color: $bride-ink;
+  }
+
+  &--groom {
+    border-color: $groom-ink;
+  }
+
+  &--friend {
+    border-color: $friend-line;
+  }
+
+  &--mine {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+  }
+}
+
+.legend__line {
+  width: 22px;
+  height: 0;
+  border-top: 3px dashed var(--color-primary);
+}
+
 .mapstage {
   padding: 6px;
   border: 1px solid var(--color-border-soft);

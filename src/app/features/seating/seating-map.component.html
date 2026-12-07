@@ -118,6 +118,10 @@
     </text>
   }
 
+  <!-- 主桌也是「你的桌」時一樣要脈動，不然圖例的「你的桌」對不到任何東西 -->
+  @if (highlight() === mainNo) {
+    <circle class="map__halo" [attr.cx]="main.cx" [attr.cy]="main.cy" [attr.r]="mainHaloRadius" />
+  }
   <g [class.map__tap]="interactive()" (click)="pick(mainNo)">
     <circle
       class="map__table map__table--main"
