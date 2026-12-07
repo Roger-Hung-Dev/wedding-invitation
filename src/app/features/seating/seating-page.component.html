@@ -23,6 +23,28 @@
       </div>
 
       <div class="mapbody">
+        <!--
+          查到的這位賓客自己的資訊。原本在結果頁，現在查完直接跳平面圖，
+          結果頁不經過了，所以搬到圖的正上方 —— 賓客要先確認「這是我」，
+          才有辦法把圖上標出來的那一桌當成自己的。
+        -->
+        @let me = store.selected();
+        @let meInfo = store.selectedInfo();
+        @if (me && meInfo) {
+          <div class="meinfo">
+            <p class="meinfo__greet">
+              <span class="meinfo__who">{{ me.name }} 您好</span>
+              <span class="meinfo__party">您這一組共 {{ me.people }} 位</span>
+            </p>
+            <p class="meinfo__table">
+              <span class="meinfo__no">{{ me.table }}</span>
+              <span class="meinfo__unit">桌</span>
+              <span class="meinfo__zone">{{ meInfo.groupLabel }}</span>
+            </p>
+            <p class="meinfo__route">{{ meInfo.route }}</p>
+          </div>
+        }
+
         <!-- 圖例擺在圖的正上方：先知道圈圈的顏色代表什麼，下面那張圖才看得懂 -->
         <ul class="legend">
           <li class="legend__item"><span class="legend__dot legend__dot--bride"></span>女方親戚</li>

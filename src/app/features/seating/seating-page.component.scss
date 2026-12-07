@@ -77,6 +77,66 @@
   overflow: auto;
 }
 
+// 查到的這位賓客自己的資訊，擺在圖的正上方。
+.meinfo {
+  margin: 0 0 10px;
+  padding: 14px 15px 13px;
+  border: 1px solid var(--color-border-pill);
+  border-radius: 16px;
+  background: linear-gradient(170deg, var(--color-surface), var(--color-bg-blush));
+  text-align: center;
+}
+
+.meinfo__greet {
+  margin: 0;
+}
+
+.meinfo__who {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.meinfo__party {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+.meinfo__table {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+
+.meinfo__no {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.meinfo__unit {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.meinfo__zone {
+  margin-left: 6px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+.meinfo__route {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 // 圖例的用色要和平面圖本身同一組，不然賓客對不上。
 $bride-ink: #a3416f;
 $groom-ink: #35628c;
