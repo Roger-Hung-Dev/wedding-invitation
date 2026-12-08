@@ -49,12 +49,6 @@ export class SeatingStore {
   readonly view = this._view.asReadonly()
 
   /**
-   * 平面圖畫面下方正在說明哪一桌。
-   * 賓客沒點任何一桌時預設是自己那桌，沒查詢過就是主桌。
-   */
-  readonly mapTable = computed(() => this._selected()?.table ?? SEATING_MAIN_TABLE.no)
-
-  /**
    * 符合目前輸入的代表，最多 MAX_CANDIDATES 筆。
    * 空字串時回空陣列：一進站就列出整份名單，對賓客是雜訊也是不必要的曝光。
    */

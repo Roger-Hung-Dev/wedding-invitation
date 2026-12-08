@@ -52,24 +52,6 @@
         <div class="mapstage">
           <app-seating-map [highlight]="store.selected()?.table ?? null" />
         </div>
-
-        @let shown = store.mapTable();
-        @let info = store.tableInfo(shown);
-        <div class="tableinfo">
-          <h3 class="tableinfo__title">
-            {{ shown }} 桌
-            <span class="tableinfo__zone">
-              {{ info.groupLabel }}
-              @if (info.note) {
-                　{{ info.note }}
-              }
-              @if (info.vegetarian) {
-                <span class="vegtag">蔬食桌</span>
-              }
-            </span>
-          </h3>
-          <p class="tableinfo__who">共 {{ info.people }} 位</p>
-        </div>
       </div>
     }
   }
