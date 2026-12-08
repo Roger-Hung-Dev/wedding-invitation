@@ -40,17 +40,17 @@
               <span class="meinfo__no">{{ me.table }}</span>
               <span class="meinfo__unit">桌</span>
               <span class="meinfo__zone">{{ meInfo.groupLabel }}</span>
+              <!-- 蔬食要讓賓客一進來就看到，不然他會以為自己被排到一般桌 -->
+              @if (meInfo.vegetarian) {
+                <span class="vegtag">蔬食桌</span>
+              }
             </p>
             <p class="meinfo__route">{{ meInfo.route }}</p>
           </div>
         }
 
         <div class="mapstage">
-          <app-seating-map
-            [highlight]="store.selected()?.table ?? null"
-            [interactive]="true"
-            (tablePick)="store.pickMapTable($event)"
-          />
+          <app-seating-map [highlight]="store.selected()?.table ?? null" />
         </div>
 
         @let shown = store.mapTable();

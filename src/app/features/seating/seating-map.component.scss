@@ -248,10 +248,6 @@ $stage-fill: #f6e7cf;
   fill: var(--color-primary);
 }
 
-.map__tap {
-  cursor: pointer;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .map__halo,
   .map__walk {

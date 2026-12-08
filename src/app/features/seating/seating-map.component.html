@@ -122,7 +122,7 @@
   @if (highlight() === mainNo) {
     <circle class="map__halo" [attr.cx]="main.cx" [attr.cy]="main.cy" [attr.r]="mainHaloRadius" />
   }
-  <g [class.map__tap]="interactive()" (click)="pick(mainNo)">
+  <g>
     <circle
       class="map__table map__table--main"
       [attr.cx]="main.cx"
@@ -146,7 +146,7 @@
     @if (table.mine) {
       <circle class="map__halo" [attr.cx]="table.cx" [attr.cy]="table.cy" [attr.r]="haloRadius" />
     }
-    <g [class.map__tap]="interactive()" (click)="pick(table.no)">
+    <g>
       <circle
         class="map__table"
         [class.map__table--bride]="!table.mine && table.tone === 'bride'"

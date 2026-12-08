@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core'
 import { SEATING_MAIN_TABLE, SEATING_TABLES } from '../../core/config/seating-data'
 import { SeatingStore } from './seating.store'
 
@@ -115,11 +115,6 @@ export class SeatingMapComponent {
 
   /** 圖的顯示寬度（像素）。高度照 viewBox 比例自動算。 */
   readonly width = input<number | null>(null)
-
-  /** 允許點桌子看那一桌是誰。結果頁的縮圖不開，整張圖本身就是一個按鈕。 */
-  readonly interactive = input(false)
-
-  readonly tablePick = output<number>()
 
   protected readonly viewWidth = VIEW_WIDTH
   protected readonly viewHeight = lastRowBottom() + BOTTOM_SPACE
@@ -331,12 +326,6 @@ export class SeatingMapComponent {
   })
 
   private readonly store = inject(SeatingStore)
-
-  protected pick(no: number): void {
-    if (this.interactive()) {
-      this.tablePick.emit(no)
-    }
-  }
 
   /**
    * 某一欄親戚段與朋友段的分界高度，取兩排的中間。

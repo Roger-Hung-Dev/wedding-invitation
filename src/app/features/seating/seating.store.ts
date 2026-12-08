@@ -40,7 +40,6 @@ export class SeatingStore {
   private readonly _query = signal('')
   private readonly _selected = signal<SeatingParty | null>(null)
   private readonly _view = signal<SeatingView>('search')
-  private readonly _mapTable = signal<number | null>(null)
 
   readonly query = this._query.asReadonly()
 
@@ -53,9 +52,7 @@ export class SeatingStore {
    * 平面圖畫面下方正在說明哪一桌。
    * 賓客沒點任何一桌時預設是自己那桌，沒查詢過就是主桌。
    */
-  readonly mapTable = computed(
-    () => this._mapTable() ?? this._selected()?.table ?? SEATING_MAIN_TABLE.no,
-  )
+  readonly mapTable = computed(() => this._selected()?.table ?? SEATING_MAIN_TABLE.no)
 
   /**
    * 符合目前輸入的代表，最多 MAX_CANDIDATES 筆。
@@ -153,7 +150,6 @@ export class SeatingStore {
    */
   select(party: SeatingParty): void {
     this._selected.set(party)
-    this._mapTable.set(null)
     this._view.set('map')
   }
 
@@ -164,16 +160,8 @@ export class SeatingStore {
     this._view.set('search')
   }
 
-  /** 翻到平面圖時把點選過的桌子清掉，讓它回到說明自己那一桌。 */
   goTo(view: SeatingView): void {
-    if (view === 'map') {
-      this._mapTable.set(null)
-    }
     this._view.set(view)
-  }
-
-  pickMapTable(table: number): void {
-    this._mapTable.set(table)
   }
 
   partiesAt(table: number): readonly SeatingParty[] {
