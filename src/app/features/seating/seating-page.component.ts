@@ -6,7 +6,6 @@ import { SeatingMapComponent } from './seating-map.component'
 import { SeatingResultComponent } from './seating-result.component'
 import { SeatingSearchComponent } from './seating-search.component'
 import { SeatingStore } from './seating.store'
-import { SeatingTableListComponent } from './seating-table-list.component'
 
 /**
  * 座位查詢頁（獨立網址，從 LINE 官方帳號的「座位查詢」按鈕進來）。
@@ -17,13 +16,7 @@ import { SeatingTableListComponent } from './seating-table-list.component'
  */
 @Component({
   selector: 'app-seating-page',
-  imports: [
-    IconComponent,
-    SeatingSearchComponent,
-    SeatingResultComponent,
-    SeatingMapComponent,
-    SeatingTableListComponent,
-  ],
+  imports: [IconComponent, SeatingSearchComponent, SeatingResultComponent, SeatingMapComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [SeatingStore],
   templateUrl: './seating-page.component.html',

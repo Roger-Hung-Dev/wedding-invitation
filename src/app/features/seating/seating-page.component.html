@@ -68,26 +68,9 @@
               }
             </span>
           </h3>
-          <p class="tableinfo__who">
-            共 {{ info.people }} 位　／　{{ store.partyListText(shown) }}
-          </p>
+          <p class="tableinfo__who">共 {{ info.people }} 位</p>
         </div>
       </div>
-    }
-
-    @case ('list') {
-      <div class="subhead">
-        <button
-          class="back"
-          type="button"
-          (click)="store.goTo(store.selected() ? 'result' : 'search')"
-        >
-          <app-icon name="chevron-left" [size]="18" />
-          返回
-        </button>
-        <h2 class="subhead__title">完整座位表</h2>
-      </div>
-      <app-seating-table-list />
     }
   }
 </main>

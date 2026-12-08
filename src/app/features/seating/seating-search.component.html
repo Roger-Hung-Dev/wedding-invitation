@@ -28,12 +28,6 @@
       <span class="bubble__lead">{{ text.notFoundLead }}</span>
       <span class="bubble__hint">{{ text.notFoundTail }}</span>
     </p>
-    <div class="cands">
-      <button class="cand" type="button" (click)="store.goTo('list')">
-        <span class="cand__name">看完整座位表</span>
-        <span class="cand__rel">自己找找看</span>
-      </button>
-    </div>
   } @else if (store.candidates().length > 0) {
     @let found = store.candidates();
     <p class="bubble">

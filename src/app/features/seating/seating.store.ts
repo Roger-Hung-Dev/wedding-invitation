@@ -9,7 +9,7 @@ import {
 } from '../../core/config/seating-data'
 
 /** 座位查詢頁的四個畫面。 */
-export type SeatingView = 'search' | 'result' | 'map' | 'list'
+export type SeatingView = 'search' | 'result' | 'map'
 
 /** 一桌的說明文字，結果頁、平面圖的桌子資訊、完整座位表共用。 */
 export interface SeatingTableInfo {
@@ -129,19 +129,6 @@ export class SeatingStore {
     return `同桌還有：${parts.join('、')}`
   })
 
-  /**
-   * 完整座位表的排序：自己那一桌排最前面，其餘照桌號。
-   * 賓客翻這一頁多半是想確認自己那桌，把它放第一個就不必自己找。
-   */
-  readonly orderedTables = computed<readonly number[]>(() => {
-    const all = SEATING_TABLES.map((t) => t.no)
-    const mine = this._selected()?.table
-    if (!mine) {
-      return all
-    }
-    return [mine, ...all.filter((no) => no !== mine)]
-  })
-
   private readonly partiesByTable = computed(() => {
     const map = new Map<number, SeatingParty[]>()
     for (const party of SEATING_PARTIES) {
@@ -187,15 +174,6 @@ export class SeatingStore {
 
   pickMapTable(table: number): void {
     this._mapTable.set(table)
-  }
-
-  /** 一桌有哪些代表的一句話，平面圖下方的桌子說明用。 */
-  partyListText(table: number): string {
-    const parties = this.partiesAt(table)
-    if (parties.length === 0) {
-      return '—'
-    }
-    return parties.map((party) => `${party.name}（${party.people} 位）`).join('、')
   }
 
   partiesAt(table: number): readonly SeatingParty[] {
