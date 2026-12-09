@@ -50,9 +50,6 @@ interface SeatingMainTable {
  * seatNames 的第 0 筆是 1 號位（靠舞台那一側的正上方），之後順時針。
  * 空字串代表那個位子還沒指定人。賓客查到自己是主桌的人時，
  * 平面圖會把他那個位子點亮並標上姓名。
- *
- * 許文周沒有座位號（名單上列在座位表外），所以不在這裡，
- * 只以一筆 party 記在 1 桌 —— 他查得到桌號，平面圖不標位子。
  */
 export const SEATING_MAIN_TABLE: SeatingMainTable = {
   no: 1,
@@ -126,7 +123,7 @@ export const SEATING_GROUP_LABEL: Record<SeatingArea, Record<SeatingGroup, strin
  *
  * 名單是代表制：一筆代表一組，people 是那一組（含代表本人）的人數。
  * 主桌照座位號一人一筆，所以每一筆都是 1 位。
- * 共 139 位 —— 主桌 13、女方親友 37（2、4、6、8 桌）、
+ * 共 138 位 —— 主桌 12、女方親友 37（2、4、6、8 桌）、
  * 男方親友 50（3、5、7、9、11 桌）、朋友 39（10、12、13、14 桌）；
  * 第 15 桌是預備桌，還沒填名單。
  *
@@ -150,7 +147,6 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '許艷眞', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '李宗敏', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '李怡安', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
-  { name: '許文周', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
 
   // 2 桌・女方親友席
   { name: '李權恆', aliases: [], table: 2, people: 2, vegetarian: 0, relation: '女方親友席・2 桌' },
