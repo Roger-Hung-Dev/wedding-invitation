@@ -35,6 +35,10 @@
             <p class="meinfo__greet">
               <span class="meinfo__who">{{ me.name }} 您好</span>
               <span class="meinfo__party">您這一組共 {{ me.people }} 位</span>
+              <!-- 有登記嬰兒坐椅才出現，讓帶小孩的家庭到桌前就知道椅子有沒有備好 -->
+              @if (me.babySeats) {
+                <span class="meinfo__party">嬰兒坐椅 {{ me.babySeats }} 張</span>
+              }
             </p>
             <p class="meinfo__table">
               <span class="meinfo__no">{{ me.table }}</span>

@@ -31,6 +31,8 @@ export interface SeatingParty {
   people: number
   /** 這一組裡有幾位是蔬食餐點。等於 people 時結果頁會改口說整組都是蔬食。 */
   vegetarian: number
+  /** 這一組要幾張嬰兒坐椅。沒有就不寫，查詢結果也不會出現那一行。 */
+  babySeats?: number
   /** 與新人的關係。同名同姓時，這是賓客唯一能自己分辨的依據。 */
   relation: string
 }
@@ -166,17 +168,42 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
     table: 2,
     people: 4,
     vegetarian: 0,
+    babySeats: 1,
     relation: '女方親友席・2 桌',
   },
-  { name: '李奕承', aliases: [], table: 2, people: 2, vegetarian: 0, relation: '女方親友席・2 桌' },
+  {
+    name: '李奕承',
+    aliases: [],
+    table: 2,
+    people: 2,
+    vegetarian: 0,
+    babySeats: 1,
+    relation: '女方親友席・2 桌',
+  },
 
   // 3 桌・男方親友席
-  { name: '洪佳琪', aliases: [], table: 3, people: 5, vegetarian: 0, relation: '男方親友席・3 桌' },
+  {
+    name: '洪佳琪',
+    aliases: [],
+    table: 3,
+    people: 5,
+    vegetarian: 0,
+    babySeats: 1,
+    relation: '男方親友席・3 桌',
+  },
   { name: '洪慧瑩', aliases: [], table: 3, people: 4, vegetarian: 0, relation: '男方親友席・3 桌' },
   { name: '洪麗美', aliases: [], table: 3, people: 1, vegetarian: 0, relation: '男方親友席・3 桌' },
 
   // 4 桌・女方親友席
-  { name: '楊凡逸', aliases: [], table: 4, people: 2, vegetarian: 0, relation: '女方親友席・4 桌' },
+  {
+    name: '楊凡逸',
+    aliases: [],
+    table: 4,
+    people: 2,
+    vegetarian: 0,
+    babySeats: 2,
+    relation: '女方親友席・4 桌',
+  },
   { name: '胡力升', aliases: [], table: 4, people: 7, vegetarian: 0, relation: '女方親友席・4 桌' },
 
   // 5 桌・男方親友席
@@ -214,7 +241,15 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '劉怡伶', aliases: [], table: 8, people: 1, vegetarian: 0, relation: '女方親友席・8 桌' },
 
   // 9 桌・男方親友席
-  { name: '洪佳麗', aliases: [], table: 9, people: 8, vegetarian: 0, relation: '男方親友席・9 桌' },
+  {
+    name: '洪佳麗',
+    aliases: [],
+    table: 9,
+    people: 8,
+    vegetarian: 0,
+    babySeats: 1,
+    relation: '男方親友席・9 桌',
+  },
   { name: '洪俊智', aliases: [], table: 9, people: 2, vegetarian: 0, relation: '男方親友席・9 桌' },
 
   // 10 桌・朋友席
@@ -244,6 +279,7 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
     table: 11,
     people: 3,
     vegetarian: 0,
+    babySeats: 1,
     relation: '男方親友席・11 桌',
   },
   {
