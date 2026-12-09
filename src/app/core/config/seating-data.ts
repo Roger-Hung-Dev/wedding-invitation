@@ -126,7 +126,7 @@ export const SEATING_GROUP_LABEL: Record<SeatingArea, Record<SeatingGroup, strin
  *
  * 名單是代表制：一筆代表一組，people 是那一組（含代表本人）的人數。
  * 主桌照座位號一人一筆，所以每一筆都是 1 位。
- * 共 141 位 —— 主桌 13、女方親友 39（2、4、6、8 桌）、
+ * 共 139 位 —— 主桌 13、女方親友 37（2、4、6、8 桌）、
  * 男方親友 50（3、5、7、9、11 桌）、朋友 39（10、12、13、14 桌）；
  * 第 15 桌是預備桌，還沒填名單。
  *
@@ -167,15 +167,6 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
     aliases: [],
     table: 2,
     people: 4,
-    vegetarian: 0,
-    babySeats: 1,
-    relation: '女方親友席・2 桌',
-  },
-  {
-    name: '李奕承',
-    aliases: [],
-    table: 2,
-    people: 2,
     vegetarian: 0,
     babySeats: 1,
     relation: '女方親友席・2 桌',
