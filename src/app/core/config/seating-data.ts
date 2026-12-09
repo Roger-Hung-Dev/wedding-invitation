@@ -289,7 +289,7 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '沈俊廷', aliases: [], table: 14, people: 1, vegetarian: 0, relation: '朋友席・14 桌' },
   { name: '羅文滕', aliases: [], table: 14, people: 1, vegetarian: 0, relation: '朋友席・14 桌' },
   { name: '李奕承', aliases: [], table: 14, people: 2, vegetarian: 0, relation: '朋友席・14 桌' },
-  { name: '李喬翔', aliases: [], table: 14, people: 1, vegetarian: 0, relation: '朋友席・14 桌' },
+  { name: '李矞翔', aliases: [], table: 14, people: 1, vegetarian: 0, relation: '朋友席・14 桌' },
   { name: '張峻瑋', aliases: [], table: 14, people: 1, vegetarian: 0, relation: '朋友席・14 桌' },
 ]
 
