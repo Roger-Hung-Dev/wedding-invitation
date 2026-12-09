@@ -128,6 +128,9 @@ export const SEATING_GROUP_LABEL: Record<SeatingArea, Record<SeatingGroup, strin
  * 男方親友 50（3、5、7、9、11 桌）、朋友 39（10、12、13、14 桌）；
  * 第 15 桌是預備桌，還沒填名單。
  *
+ * 姓名一律照核對名單上的字面，不自行縮寫、拆解或補別名 ——
+ * 現場招待是拿這份名單核對的，兩邊的字要一模一樣。
+ *
  * TODO: 核對名單沒有標蔬食，所以 vegetarian 全部先填 0，
  *     查詢結果不會出現「蔬食桌」。統籌端確認哪幾位要蔬食後再補。
  */
@@ -142,7 +145,7 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '許山林', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '黃清風', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '李宗昆', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
-  { name: '許艷眞', aliases: ['許艷真'], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
+  { name: '許艷眞', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '李宗敏', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '李怡安', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
   { name: '許文周', aliases: [], table: 1, people: 1, vegetarian: 0, relation: '主桌' },
@@ -150,8 +153,8 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   // 2 桌・女方親友席
   { name: '李權恆', aliases: [], table: 2, people: 2, vegetarian: 0, relation: '女方親友席・2 桌' },
   {
-    name: '楊凡逸',
-    aliases: ['二姑', '二姑丈'],
+    name: '楊凡逸(二姑/二姑丈)',
+    aliases: [],
     table: 2,
     people: 2,
     vegetarian: 0,
