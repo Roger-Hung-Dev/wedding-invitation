@@ -161,7 +161,7 @@
         class="map__no"
         [class.map__no--mine]="table.mine"
         [attr.x]="table.cx"
-        [attr.y]="table.cy - 8"
+        [attr.y]="table.sub ? table.cy - 12 : table.cy - 8"
         text-anchor="middle"
       >
         {{ table.no }}
@@ -173,11 +173,26 @@
         [class.map__kind--friend]="!table.mine && table.tone === 'friend'"
         [class.map__kind--mine]="table.mine"
         [attr.x]="table.cx"
-        [attr.y]="table.cy + 15"
+        [attr.y]="table.sub ? table.cy + 7 : table.cy + 15"
         text-anchor="middle"
       >
         {{ table.label }}
       </text>
+      <!-- 「席」自己一行：整個字串擠一行會超出圓圈 -->
+      @if (table.sub) {
+        <text
+          class="map__kind"
+          [class.map__kind--bride]="!table.mine && table.tone === 'bride'"
+          [class.map__kind--groom]="!table.mine && table.tone === 'groom'"
+          [class.map__kind--friend]="!table.mine && table.tone === 'friend'"
+          [class.map__kind--mine]="table.mine"
+          [attr.x]="table.cx"
+          [attr.y]="table.cy + 25"
+          text-anchor="middle"
+        >
+          {{ table.sub }}
+        </text>
+      }
     </g>
   }
 

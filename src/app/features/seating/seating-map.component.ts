@@ -10,8 +10,14 @@ interface MapTable {
   tone: MapTone
   cx: number
   cy: number
-  /** 圈內下面那一行：類別，或那一桌的備註（例如預備桌）。 */
+  /** 圈內桌號下面那一行：席別，或那一桌的備註（例如預備桌）。 */
   label: string
+  /**
+   * 席別的最後一個字「席」，自己排一行。
+   * 「女方親友席」五個字擠成一行會超出圓圈，所以拆成「女方親友／席」兩行；
+   * 備註（預備桌）本來就只有一行，這裡是 null。
+   */
+  sub: string | null
   mine: boolean
 }
 
@@ -192,7 +198,10 @@ export class SeatingMapComponent {
     },
   }
 
-  /** 一般桌。圈內上面是桌號、下面是類別（有備註的桌子改標備註），兩行一樣大。 */
+  /**
+   * 一般桌。圈內上面是桌號、下面是席別（有備註的桌子改標備註）。
+   * 席別是「女方親友席／男方親友席／朋友席」，跟招待核對名單的稱法一樣，「席」另起一行。
+   */
   protected readonly tables = computed<readonly MapTable[]>(() => {
     const mine = this.highlight()
     return SEATING_TABLES.filter((t) => t.area !== 'main').map((t) => {
@@ -200,12 +209,14 @@ export class SeatingMapComponent {
       const cx = COLUMN_X[area]
       const cy = rowY(t.row)
       const kind = t.group === 'friend' ? '朋友' : `${area === 'bride' ? '女方' : '男方'}親友`
+      const noted = t.note !== undefined
       return {
         no: t.no,
         tone: t.group === 'friend' ? ('friend' as const) : area,
         cx,
         cy,
         label: t.note ?? kind,
+        sub: noted ? null : '席',
         mine: t.no === mine,
       }
     })

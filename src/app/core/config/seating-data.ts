@@ -115,8 +115,8 @@ export const SEATING_TABLES: readonly SeatingTable[] = [
  */
 export const SEATING_GROUP_LABEL: Record<SeatingArea, Record<SeatingGroup, string>> = {
   main: { main: '雙方家長', relative: '雙方家長', friend: '雙方家長' },
-  groom: { main: '男方親友', relative: '男方親戚', friend: '朋友' },
-  bride: { main: '女方親友', relative: '女方親戚', friend: '朋友' },
+  groom: { main: '男方親友', relative: '男方親友', friend: '朋友' },
+  bride: { main: '女方親友', relative: '女方親友', friend: '朋友' },
 }
 
 /**
