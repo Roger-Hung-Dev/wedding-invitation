@@ -167,6 +167,15 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
     babySeats: 1,
     relation: '女方親友席・2 桌',
   },
+  {
+    name: '楊凡逸',
+    aliases: [],
+    table: 2,
+    people: 2,
+    vegetarian: 0,
+    babySeats: 2,
+    relation: '女方親友席・2 桌',
+  },
 
   // 3 桌・男方親友席
   {
@@ -182,15 +191,6 @@ export const SEATING_PARTIES: readonly SeatingParty[] = [
   { name: '洪麗美', aliases: [], table: 3, people: 1, vegetarian: 0, relation: '男方親友席・3 桌' },
 
   // 4 桌・女方親友席
-  {
-    name: '楊凡逸',
-    aliases: [],
-    table: 4,
-    people: 2,
-    vegetarian: 0,
-    babySeats: 2,
-    relation: '女方親友席・4 桌',
-  },
   { name: '胡力升', aliases: [], table: 4, people: 7, vegetarian: 0, relation: '女方親友席・4 桌' },
 
   // 5 桌・男方親友席
